@@ -64,9 +64,13 @@ h1 { display: flex; align-items: center; gap: 1rem; font-size: 1.16rem; font-wei
   display: flex; flex-direction: column; align-items: center; gap: .5rem; pointer-events: none; z-index: 3;
 }
 
+#where { position: absolute; z-index: 3; left: calc(var(--gap) + .15rem); top: .62rem; margin: 0; pointer-events: none; }
+.focus #where { display: none; }
+.few:not(.focus) #hud { top: 1.9rem; }
+
 /* ---- Cột trái: giới thiệu và kí hiệu ---- */
 #left {
-  position: absolute; z-index: 3; left: var(--gap); top: .7rem; bottom: var(--gap); width: 11.4rem;
+  position: absolute; z-index: 3; left: var(--gap); top: 2rem; bottom: var(--gap); width: 11.4rem;
   display: flex; flex-direction: column; justify-content: flex-end; gap: .6rem; pointer-events: none;
 }
 #left > * { pointer-events: auto; }
@@ -75,19 +79,16 @@ body.nn:not(.it), body.wr, body.nl:not(.it), body.few:not(.no-panel):not(.it) { 
 body.it { --lw: 18.6rem; }
 .it #left { width: 17.8rem; }
 
-.few.gt #hud { left: 8.4rem; }
 
 /* ---- Bảng thông số ---- */
 #panel {
   position: absolute; z-index: 4; right: var(--gap); top: .7rem; width: 19.2rem;
   max-height: calc(100% - .7rem - 4.2rem); display: flex; flex-direction: column;
-  transition: transform .28s var(--ease), opacity .2s, visibility .28s;
+  transition: transform .28s var(--ease), visibility .28s;
 }
 body:not(.no-panel) { --qw: 20rem; }
-.no-panel #panel { transform: translateX(calc(100% + var(--gap))); opacity: 0; visibility: hidden; }
+.no-panel #panel { transform: translateX(calc(100% + var(--gap))); visibility: hidden; }
 .no-panel { --qw: 0px; }
-#pT { position: absolute; z-index: 5; right: calc(var(--gap) + .5rem); top: 1.1rem; }
-.no-panel #pT { right: var(--gap); top: .7rem; }
 
 /* ---- Góc dưới phải: thu phóng và toàn màn hình, luôn ở cùng một chỗ ---- */
 #corner { position: absolute; z-index: 5; right: var(--gap); bottom: var(--gap); display: flex; align-items: center; gap: .5rem; }
@@ -95,14 +96,14 @@ body:not(.no-panel) { --qw: 20rem; }
 
 /* ---- Chỉ hiện mô phỏng: giữ dòng tiêu đề và tên trường ---- */
 body.focus { --lw: 0px; --qw: 0px; }
-.focus .sub, .focus #left, .focus #panel, .focus #pT { display: none; }
+.focus .sub, .focus #left, .focus #panel { display: none; }
 #exit { display: none; }
 .focus #exit { display: inline-flex; }
 
 /* ---- Trang chữ ---- */
 body.is-doc { --lw: 0px; --qw: 0px; }
-.is-doc #foot, .is-doc #panel, .is-doc #pT, .is-doc #left, .is-doc #cv, .is-doc #lab, .is-doc #hud,
-.is-doc #zoom, .is-doc #names, .is-doc #snd, .is-doc #focus, .is-doc #grips, .is-doc #hint, .is-doc .dim { display: none; }
+.is-doc #foot, .is-doc #panel, .is-doc #left, .is-doc #cv, .is-doc #lab, .is-doc #hud,
+.is-doc #zoom, .is-doc #names, .is-doc #focus, .is-doc #grips, .is-doc #hint, .is-doc .dim { display: none; }
 
 /* ---- Chu kì bán rã: khối hạt bên trái, đồ thị lớn bên phải ---- */
 body.wr:not(.no-panel):not(.focus) { --qw: 50vw; }
@@ -128,18 +129,19 @@ body.wr:not(.no-panel):not(.focus) { --qw: 50vw; }
   .spg .rb { min-width: 1.9rem; }
   .spg { margin-left: 0; padding-left: .1rem; }
   #spd { min-width: 1.9rem; }
-  .few.gt #hud, #hud { left: var(--gap); }
+  #hud { left: var(--gap); top: 1.7rem; }
+  #where { top: .45rem; }
   .top h1 { grid-column: 1 / -1; order: 3; justify-content: space-between; font-size: .96rem; }
   .school b { font-size: .66rem; }
   #stage { overflow: auto; display: flex; flex-direction: column; }
   #view { flex: none; height: 68vh; }
   .is-doc #view { height: 100%; }
   #left, #pT { display: none !important; }
-  #panel, .wr #panel { position: static; width: auto; max-height: none; margin: .7rem .7rem 4rem; flex: none; transform: none; opacity: 1; visibility: visible; }
+  #panel, .wr #panel { position: static; width: auto; max-height: none; margin: .7rem .7rem 4rem; flex: none; transform: none; visibility: visible; }
 }
 
 /* ---- Điện thoại nằm ngang: nhường chỗ cho cảnh ---- */
 @media (max-height: 740px) { .wr #mt small { display: none; } .wr #now .tiles div { padding: .3rem .25rem; } .wr #now .tiles b { font-size: 1.2rem; } .wr #now .rx { margin-bottom: .15rem; } }
-@media (max-height: 480px) { .top { height: 2.7rem; } .sub { height: 2.5rem; } .sub .tb, #tabs button, #crumb button, .mb { height: 1.9rem; } #hud { top: .35rem; } .wr:not(.focus) #mt, .wr #now .rx, .wr #now .lgr { display: none; } .wr #foot { gap: .3rem; } .wr #run.has { padding: .3rem .5rem; } .wr #run .rb { height: 2rem; } .wr #tl input { height: 1.4rem; } .wr .sm { margin: -.35rem 0 .1rem; font-size: .74rem; line-height: 1.1; } .wr #now { max-width: none; } .wr #now .tiles div { padding: .15rem .2rem; font-size: .74rem; line-height: 1.15; } .wr #now .tiles b { font-size: 1rem; } #mt small, .wr #mt small { display: none; } #hint { bottom: calc(var(--fh, 8rem) + .7rem); } }
+@media (max-height: 480px) { .top { height: 2.7rem; } .sub { height: 2.5rem; } .sub .tb, #tabs button, #crumb button, .mb { height: 1.9rem; } #hud { top: .35rem; } .few:not(.focus) #hud, .wr:not(.focus) #hud { top: 1.6rem; } #where { top: .4rem; } .wr:not(.focus) #mt, .wr #now .rx, .wr #now .lgr { display: none; } .wr #foot { gap: .3rem; } .wr #run.has { padding: .3rem .5rem; } .wr #run .rb { height: 2rem; } .wr #tl input { height: 1.4rem; } .wr .sm { margin: -.35rem 0 .1rem; font-size: .74rem; line-height: 1.1; } .wr #now { max-width: none; } .wr #now .tiles div { padding: .15rem .2rem; font-size: .74rem; line-height: 1.15; } .wr #now .tiles b { font-size: 1rem; } #mt small, .wr #mt small { display: none; } #hint { bottom: calc(var(--fh, 8rem) + .7rem); } }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

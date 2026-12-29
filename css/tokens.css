@@ -42,6 +42,8 @@
   /* trạng thái */
   --good: #6FBF94;
   --bad: #E2807A;
+  --where: #FF6B64;        /* dòng chữ báo đang ở phần nào */
+  --edge: rgba(126, 211, 230, .55);   /* viền nút kéo bảng */
   --gold: #D9B36A;
 
   /* hạt và tia: proton đỏ đậm, neutron xanh đậm */
@@ -92,6 +94,8 @@
 
   --good: #1F7148;
   --bad: #A93630;
+  --where: #B3201B;
+  --edge: rgba(38, 150, 178, .5);
   --gold: #855A10;
 
   --p: #B01822;

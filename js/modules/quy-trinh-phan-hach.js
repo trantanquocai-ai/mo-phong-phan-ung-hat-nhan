@@ -15,7 +15,7 @@ const QPH = [
    ============================================================ */
 const ETH = 2.53e-8, MX = [-1, 13], MR = 5.2, TGX = -3.4;
 staged({
-  id: 'quy-trinh-ph', san: 1, vk: () => 'P', g: 'ph', o: -1, n: 'Quy trình thực tế', steps: () => QPH, P: [],
+  id: 'quy-trinh-ph', san: 1, g: 'ph', o: -1, n: 'Quy trình thực tế', steps: () => QPH, P: [],
   build() {
     const L = UI.theme === 'light', M = this.mach = new THREE.Group(); G3.root.add(M); const steel = () => metal(L ? '#a9b6c4' : '#8494a6', .52, .7), dark = () => metal('#5b6b7d', .4, .7), lead = () => matte('#8a5a3c', .75), cu = () => metal('#d07f43', .28, .95), ring = (x, r, w = .28) => mk(M, new THREE.TorusGeometry(r, w, 12, 56).rotateY(Math.PI / 2), steel(), [x, 0, 0]);
     /* nguồn ion */ cutTube(M, -26, -19, 3, 3.3, steel()); cutTube(M, -26.4, -26, 0, 3.3, steel()); cutTube(M, -19, -18.6, .9, 3.3, steel()); for (const [y, z] of [[1.4, 0], [0, 0], [-1.4, 0]]) { mk(M, new THREE.CylinderGeometry(.22, .22, 4, 16).rotateZ(Math.PI / 2), cu(), [-28.4, y, z]); mk(M, new THREE.CylinderGeometry(.42, .42, .9, 20).rotateZ(Math.PI / 2), matte('#e9e4d6', .5), [-27, y, z]); } this.ion = [0, 1, 2].map(() => mk(M, new THREE.SphereGeometry(1, 48, 32), haze('#aa80e5', .3, 2.4), [-22.6, 0, 0], false));

@@ -89,7 +89,7 @@ Thí nghiệm 2D và 3D cho phần Vật lí hạt nhân lớp 12, chạy ngay t
 - Thanh diễn biến trên nút **Chạy** cho biết đang ở giai đoạn nào. Bấm vào một đoạn để tới thẳng đó, kể cả lùi lại.
 - Có nền sáng và nền tối, có nút toàn màn hình cho máy chiếu. Trên điện thoại nên xoay ngang.
 - Hình bị giật, bị mờ hay chữ nhỏ thì mở **Cài đặt** ở góc phải hàng thẻ. Mặc định trang tự chọn mức vừa sức máy.
-- Âm thanh và giọng thuyết minh tắt sẵn, cần thì bật.
+- Trang Tổng quan và mục Xác định tuổi ¹⁴C có nhạc piano nhẹ, bấm nút loa để đổi bài hoặc tắt. Tiếng động ở các mô phỏng tắt sẵn, cần thì bật.
 
 | Phím | Việc |
 | --- | --- |
@@ -115,7 +115,7 @@ index.html          trang duy nhất
 css/                màu và cỡ chữ (tokens.css), bố cục, thành phần
 js/core/            số liệu và công thức, dựng hình 2D và 3D, khung ứng dụng
 js/modules/         các mục mô phỏng và trang lí thuyết
-assets/             phông chữ, hình ảnh, giọng đọc, mô hình người bệnh và tượng gỗ
+assets/             phông chữ, hình ảnh, mô hình người bệnh và tượng gỗ
 vendor/             three.js đóng gói sẵn
 docs/anh/           ảnh dùng trong README
 .github/            kiểm tra và tự đăng lên GitHub Pages

@@ -23,6 +23,10 @@ Hình bị giật   Chất lượng hình, chọn Thấp; vẫn giật thì ch�
 Chữ nhỏ        Cỡ chữ, chọn Lớn.
 Trong hộp có dòng báo trình duyệt không dùng card đồ họa thì bật Tăng tốc phần cứng trong phần Hệ thống của trình duyệt, rồi mở lại. Đây là lí do hay gặp nhất khiến hình rất chậm.
 
+NHẠC VÀ ÂM THANH
+Trang Tổng quan và mục Xác định tuổi ¹⁴C có nhạc piano nhẹ. Bấm nút loa để đổi bài (Passacaglia, Für Elise) hoặc tắt; trang nhớ lựa chọn.
+Trình duyệt thường chặn tiếng lúc mới mở, khi đó nhạc phát ở cú bấm đầu tiên. Ở các mục khác nút loa bật, tắt tiếng va chạm và tiếng máy.
+
 NỀN SÁNG, NỀN TỐI
 Mở lần đầu luôn là nền sáng. Bấm nút hình mặt trăng (hoặc mặt trời) để đổi, trình duyệt nhớ lựa chọn đó.
 
@@ -42,7 +46,7 @@ Trang đầu, câu hỏi     js/modules/trang-dau.js (câu hỏi gợi mở củ
 Tượng Phật gỗ          assets/models/tuong-go.js (chỉ nạp khi mở Xác định tuổi ¹⁴C)
 Mô hình người bệnh     assets/models/patient-glb.js (chỉ nạp khi mở Xạ trị, Chụp PET, Nguyên tử đánh dấu)
 Ảnh Lịch sử            assets/images/history/ (thay tệp .webp cùng tên)
-Giọng thuyết minh      assets/audio/nu, nam, tt (chỉ tải khi bật Thuyết minh)
+Nhạc nền, tiếng động    js/core/audio.js (tổng hợp ngay trong trình duyệt, không có tệp âm thanh)
 
 NGUỒN MÔ HÌNH CƠ THỂ
 Dáng người, da, tóc, quần: MakeHuman (CC0), đã chỉnh tư thế và ghép ảnh da. Đây là người dựng bằng máy tính, không phải ảnh một người có thật.

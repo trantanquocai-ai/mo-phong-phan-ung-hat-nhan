@@ -17,7 +17,7 @@ const mk = (g, geo, mat, p, sh = true) => { const m = new THREE.Mesh(geo, mat); 
 /** Màu của cảm ứng từ và của điện trường: dùng chung cho mũi tên, nhãn và đường sức ở mọi mục. */
 const BV = () => UI.theme === 'light' ? '#1f7fa8' : '#72c6d6', EV = () => UI.theme === 'light' ? '#a8761a' : '#e2bd62';
 /** Tông xám tối chung của màn quan sát, tấm chắn, đầu dò: không bóng nên không chói, điểm sáng chỗ hạt đập vào nổi rõ. */
-const SCR = '#39424e', screenMat = (o = {}) => new THREE.MeshStandardMaterial({ color: SCR, roughness: .95, metalness: 0, envMapIntensity: .5, ...o });
+const SCR = { light: '#3a3d42', dark: '#53575e' }, screenMat = (o = {}) => new THREE.MeshPhysicalMaterial({ color: SCR[UI.theme], roughness: 1, metalness: 0, specularIntensity: 0, envMapIntensity: .8, ...o });
 const basic = (col, o = 1) => new THREE.MeshBasicMaterial({ color: col, transparent: o < 1, opacity: o, toneMapped: false, depthWrite: o >= 1 });
 /** Buồng chân không kim loại tiết diện chữ D, cắt mở phía trước một góc 2g để thấy bên trong. */
 const vessel = (g, R = 3.5, r = 1.72, gap = .98, col = '#a9b6c6', inn = '#5a4a44') => { const arc = 6.2832 - 2 * gap, G = q => new THREE.TorusGeometry(R, q, 40, 110, arc).rotateZ(Math.PI / 2 + gap).rotateX(Math.PI / 2), a = mk(g, G(r), new THREE.MeshPhysicalMaterial({ color: col, metalness: .75, roughness: .32, clearcoat: .4 })), b = mk(g, G(r - .17), new THREE.MeshStandardMaterial({ color: inn, metalness: .6, roughness: .45, side: THREE.BackSide }), null, false); for (const m of [a, b]) m.scale.y = 1.25; for (const s of [1, -1]) { const t = Math.PI / 2 + s * gap, m = mk(g, new THREE.TorusGeometry(r - .085, .13, 12, 60), metal('#dfe7ef', .25, .8), [R * Math.cos(t), 0, R * Math.sin(t)]); m.rotation.y = -t; m.scale.y = 1.25; } };

@@ -27,7 +27,7 @@ const QTX = {
   ],
 };
 staged({
-  id: 'quy-trinh', san: 1, vk: S => S.p.m, g: 'nh', o: -1, n: 'Quy trình thực tế', steps: S => QTX[S.p.m],
+  id: 'quy-trinh', san: 1, g: 'nh', o: -1, n: 'Quy trình thực tế', steps: S => QTX[S.p.m],
   P: [{ t: 'seg', k: 'm', l: 'Cách giam giữ plasma', v: 'A', build: true, o: [['A', 'Từ trường (tokamak)'], ['B', 'Quán tính (laser)']] }],
   build(S) {
     const L = UI.theme === 'light', K = QK, M = this.mach = new THREE.Group(); this.bay = null; G3.root.add(M); const st = () => metal('#9fb0c2', .3, .85);

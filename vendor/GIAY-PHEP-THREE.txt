@@ -1,4 +1,5 @@
 three.js r178, đóng gói rút gọn thành three.min.js. https://threejs.org
+Đã sửa một chỗ: kiểu bóng PCFShadowMap đọc bản đồ bóng 9 lần có trọng số thay vì 17 lần, để nhẹ hơn trên máy yếu.
 
 The MIT License
 

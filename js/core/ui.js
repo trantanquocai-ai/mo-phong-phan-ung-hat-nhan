@@ -6,9 +6,9 @@ const I = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
 const IG = d => `<svg class="g" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, IC = { play: IG('<path d="M6 4.300v15.400c0 1 1 1.500 1.800 1l12-7.700c.7-.5.7-1.500 0-2L7.800 3.300C7 2.800 6 3.300 6 4.300z"/>'), pause: IG('<rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/>') };
 const MODS = [], byId = {}, def = m => { m.P ??= []; m.S = { p: Object.fromEntries(m.P.filter(p => p.k).map(p => [p.k, p.v])) }; MODS.push(m); byId[m.id] = m; };
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('phnhn1:' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('phnhn1:' + k, JSON.stringify(v)); } catch { /* trình duyệt chặn lưu */ } } };
-const UI = { dim: '3d', scale: 1, panel: true, th: 'light', side: 'panel', vo: false, vg: 'nu', names: true, intro: innerHeight > 480, snd: false, why: false, q: 'a', focus: false };
-/* cài đặt đã lưu: chỉ nhận giá trị hợp lệ, gặp giá trị lạ thì dùng mặc định */ { const s = store.get('ui', {}), OK = { dim: ['2d', '3d'], th: ['light', 'dark'], vg: ['nu', 'nam'], q: ['a', 0, 1, 2, '0', '1', '2'], qa: [0, 1, 2] }; if (s && typeof s === 'object') for (const k in s) if (k in OK ? OK[k].includes(s[k]) : k === 'vt' || (k in UI && k !== 'scale' && typeof s[k] === typeof UI[k])) UI[k] = s[k]; } UI.theme = UI.th;
-const saveUI = () => store.set('ui', { dim: UI.dim, panel: UI.back ? false : UI.panel, th: UI.th, vo: UI.vo, vg: UI.vg, vt: UI.vt, names: UI.names, intro: UI.intro, snd: UI.snd, why: UI.why, q: UI.q, qa: UI.qa });
+const UI = { dim: '3d', scale: 1, panel: true, th: 'light', side: 'panel', vo: false, vg: 'nu', names: true, intro: innerHeight > 480, snd: false, why: false, q: 'a', res: 'a', sha: 'a', fps: 'a', gl: 'a', fz: 1, sf: false, focus: false };
+/* cài đặt đã lưu: chỉ nhận giá trị hợp lệ, gặp giá trị lạ thì dùng mặc định */ { const s = store.get('ui', {}), OK = { dim: ['2d', '3d'], th: ['light', 'dark'], vg: ['nu', 'nam'], q: ['a', 0, 1, 2, '0', '1', '2'], qb: [0, 1, 2], res: ['a', .75, 1, 'x'], sha: ['a', true, false], fps: ['a', 30, 60], gl: ['a', true, false], fz: [.9, 1, 1.15] }; if (s && typeof s === 'object') for (const k in s) if (k in OK ? OK[k].includes(s[k]) : k === 'vt' || (k in UI && k !== 'scale' && typeof s[k] === typeof UI[k])) UI[k] = s[k]; } UI.theme = UI.th;
+const saveUI = () => store.set('ui', { dim: UI.dim, panel: UI.back ? false : UI.panel, th: UI.th, vo: UI.vo, vg: UI.vg, vt: UI.vt, names: UI.names, intro: UI.intro, snd: UI.snd, why: UI.why, q: UI.q, qb: UI.qb, res: UI.res, sha: UI.sha, fps: UI.fps, gl: UI.gl, fz: UI.fz, sf: UI.sf });
 /** Điện thoại dựng đứng: các phần xếp chồng thay vì chia cột. */
 const tall = () => innerWidth <= 760 && innerHeight > innerWidth;
  let cur = null, run = false, speed = 1, stopAt = null, last = 0;
@@ -26,7 +26,7 @@ function layout() {
   P($('#focus'), UI.focus); P($('#names'), UI.names, 'chú thích'); P($('#snd'), UI.snd, 'âm thanh'); P($('#voice'), UI.vo, 'giọng thuyết minh'); { /* cột trái không có chỗ thì chú giải nằm trong bảng thông số */ const l = $('#leg'), h = tall() || b.classList.contains('few') && on ? $('.pb') : $('#left'); if (l.parentElement !== h) h.append(l); l.hidden = !UI.names; } legPos(); saveUI();
 }
 /** Cỡ chữ gốc: 1366 × 768 là 15,5 px. Màn nhỏ hơn thì chữ dừng ở mức còn đọc được và giao diện tự gập bớt (slim, sideL, sideR); màn lớn hơn thì chữ tăng chậm hơn màn hình, phần dôi ra dành cho cảnh. */
-function setFs() { const k = Math.min(innerWidth / 88, innerHeight / 46); UI.fs = tall() ? 15 : Math.round(clamp(k > 15.5 ? 15.5 + (k - 15.5) * .6 : k, innerHeight < 480 ? 11.5 : 12.5, 34) * 10) / 10; document.documentElement.style.setProperty('--fs', UI.fs + 'px'); UI.scale = UI.fs / 15; }
+function setFs() { const k = Math.min(innerWidth / 88, innerHeight / 46); UI.fs = tall() ? 15 : Math.round(clamp(k > 15.5 ? 15.5 + (k - 15.5) * .6 : k, innerHeight < 480 ? 11.5 : 12.5, 34) * UI.fz * 10) / 10; document.documentElement.style.setProperty('--fs', UI.fs + 'px'); UI.scale = UI.fs / 15; }
 /** Phần trống giữa cột trái và bảng thông số: cảnh, tên phân hệ và thanh chạy đều nằm giữa phần này. Đổi độ rộng thì cảnh trượt êm theo. */
 function legPos() {
   const wide = !tall() && !UI.focus && !cur?.doc, c = document.body.classList, run = $('#run'), px = r => r * UI.fs, sx = G3.lwT !== undefined;
@@ -152,28 +152,69 @@ const Intro = {
 };
 
 /* ---- Chuyển mô phỏng, vòng lặp ---- */
-function rebuild() { G3.clear(); cur.build?.(cur.S); if (!cur.doc && !is2(cur) && !cur.nopack) pack(G3.root, cur); if (!cur.doc && !is2(cur)) G3.warm(); else G3.busy = false; Perf.rest(); wake(); }
+function rebuild() { G3.clear(); cur.build?.(cur.S); G3.lean(); if (!cur.doc && !is2(cur) && !cur.nopack) pack(G3.root, cur); if (!cur.doc && !is2(cur)) G3.warm(); else G3.busy = false; Perf.rest(); wake(); }
 
-/* ---- Chất lượng hình: tự chọn theo máy rồi theo dõi số khung hình; người dùng cũng chọn tay được trong hộp Trợ giúp ---- */
+/* ---- Chất lượng hình ----
+   Đuối thì ĐO trước, chỉnh sau: vẽ vài khung có chờ card làm xong để biết card mất bao lâu cho một khung hình.
+   Card rảnh mà hình vẫn thưa (màn hình khóa 30 hình/giây lúc tiết kiệm pin, máy bận việc khác) thì để nguyên độ nét, vì có hạ cũng không nhanh hơn.
+   Card đuối thật thì nhường theo thứ tự: điểm ảnh dôi ra trên màn hình nét cao, rồi hiệu ứng, rồi số hình mỗi giây; chữ và nét vẽ là thứ nhường sau cùng. */
 const Perf = {
-  ema: 16, slow: 0, fast: 0, hush: 0, bad: 0,
-  init() { const g = guessTier(G3.r.getContext()); G3.tier(UI.q === 'a' ? Math.min(g, UI.qa ?? 2) : UI.q); $('#ql').onclick = e => { const b = e.target.closest('button'); if (b) this.pick(b.dataset.q === 'a' ? 'a' : +b.dataset.q); }; this.show(); },
-  show() { document.querySelectorAll('#ql button').forEach(b => b.setAttribute('aria-pressed', b.dataset.q === String(UI.q))); $('#qn').textContent = UI.q === 'a' ? `Đang dùng: ${TIER[G3.q0].n}` : ''; },
-  pick(q) { UI.q = q; UI.qa = undefined; G3.tier(q === 'a' ? guessTier(G3.r.getContext()) : q); this.done(); },
-  done() { if (UI.q === 'a') UI.qa = G3.q0; saveUI(); this.show(); this.rest(); if (cur && !cur.doc) rebuild(); },
-  /** Bỏ qua một lúc sau khi đổi cảnh, vì lúc đó máy còn bận dựng hình. */
-  rest() { this.slow = this.fast = 0; this.ema = 16; this.hush = performance.now() + 900; },
+  ema: 16, vis: 16, slow: 0, ok: 0, hush: 0, L: [], g: 0, half: false, soft: false, name: '', top: 2,
+  init() {
+    const gl = G3.r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); this.name = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); this.soft = /swiftshader|llvmpipe|software|basic render/i.test(this.name);
+    this.top = guessTier(gl); G3.tier(UI.q === 'a' ? Math.min(this.top, UI.qb ?? 2) : +UI.q); this.css(); Opts.init();
+  },
+  css() { document.documentElement.dataset.gl = UI.gl === 'a' ? +(G3.q0 > 1) : +UI.gl; },
+  /** Khoảng cách tối thiểu giữa hai khung hình (ms). Màn hình 120, 144 Hz cũng chỉ cần khoảng 60 hình/giây. */
+  gap() { return UI.fps === 30 || this.half ? 26 : 10.5; },
+  /** Độ nét thấp nhất được phép: một điểm ảnh cho mỗi đơn vị màn hình; riêng tầng Thấp trên máy rất yếu mới xuống 0,8. */
+  floor(k = 1) { return Math.min(1, k / G3.dpr); },
+  pick(q) { UI.q = q; UI.qb = undefined; this.half = false; G3.rs = 1; G3.tier(q === 'a' ? this.top : q); this.done(); },
+  done() { if (UI.q === 'a') UI.qb = G3.q0; this.css(); saveUI(); Opts.show(); this.rest(); if (cur && !cur.doc) rebuild(); },
+  /** Bỏ qua một lúc sau khi đổi cảnh vì máy còn bận dựng hình, rồi đo cảnh mới. */
+  rest() { this.slow = this.ok = 0; this.ema = 16; this.hush = performance.now() + 700; this.L.length = 0; this.ask(3); },
   drop(q) { G3.tier(q); this.done(); },
-  /** Trước khi mở mục khác: nếu máy đuối kéo dài thì hạ tầng ở đây, lúc cảnh đằng nào cũng dựng lại, nên người xem không thấy gì. */
-  turn() { if (UI.q === 'a' && this.bad > 4000 && G3.q0 > 0) { G3.tier(G3.q0 - 1); UI.qa = G3.q0; G3.sharp(1); saveUI(); this.show(); } this.bad = 0; },
-  /** ms: thời gian giữa hai khung hình. Đuối thì giảm độ nét từng nấc nhỏ (mắt khó nhận ra), khỏe lại thì nâng dần; không bao giờ dựng lại cảnh giữa chừng. */
+  /** Lúc sang mục khác: máy đang dư sức nhiều thì thử lên lại một tầng, mỗi lần mở trang chỉ thử một lần. */
+  lift() { if (UI.q !== 'a' || this.up || G3.q0 >= this.top || !this.g || this.g / G3.rs ** 2 > 4.5) return; this.up = true; G3.rs = 1; G3.tier(G3.q0 + 1); UI.qb = G3.q0; this.css(); saveUI(); },
+  ask(n) { G3.pr = n; this.L.length = 0; },
+  /** Một lần đo: card mất ms để vẽ xong một khung hình ở độ nét hiện tại. Đủ số lần thì lấy trị giữa rồi quyết định. */
+  seen(ms) { this.L.push(ms); if (G3.pr > 0) return; this.g = [...this.L].sort((a, b) => a - b)[this.L.length >> 1]; this.L.length = 0; this.plan(this.g); },
+  /** g: ms cho một khung hình ở độ nét G3.rs. */
+  plan(g) {
+    const auto = UI.res === 'a', cap = UI.fps === 30 ? 28 : 14, at = (T, lo) => clamp(G3.rs * Math.sqrt(T / Math.max(.5, g)), lo, 1), need = k => g * (k / G3.rs) ** 2, lo = auto ? this.floor() : 1;
+    if (need(lo) > cap * 1.25) { /* đã ở mức nét tối thiểu mà vẫn đuối */
+      if (UI.q === 'a' && G3.q0 > 0) { this.half = false; if (auto) G3.sharp(lo); return this.drop(G3.q0 - 1); }
+      if (UI.fps === 'a') this.half = true; const b = this.half || UI.fps === 30 ? 28 : cap; if (auto) this.set(at(b, need(lo) > b * 1.25 ? this.floor(.8) : lo)); return Opts.live();
+    }
+    if (this.half && need(lo) < 11) this.half = false; if (auto) this.set(at(this.half ? 28 : cap, lo)); Opts.live();
+  },
+  /** Chỉ đổi khi khác đáng kể, tránh nhấp nháy độ nét quanh một ngưỡng. */
+  set(k) { if (k >= .999 ? G3.rs < .999 : Math.abs(k / G3.rs - 1) > .07) G3.sharp(k); },
+  /** ms: thời gian giữa hai khung hình. */
   tick(ms, now) {
-    if (now < this.hush || ms > 400) return; this.ema += (ms - this.ema) * .1; const lo = G3.q0 ? .62 : .55; if (this.ema > 21) { this.slow += ms; this.fast = 0; } else { this.slow = Math.max(0, this.slow - 2 * ms); this.fast = this.ema < 17.6 ? this.fast + ms : 0; }
-    if (this.slow > 450) { this.slow = 0; if (G3.rs > lo + .01) { G3.sharp(Math.max(lo, G3.rs * .86)); this.hush = now + 250; } else if (this.ema > 28) this.bad += 450; } else if (this.fast > 6000 && G3.rs < .99) { this.fast = 0; G3.sharp(Math.min(1, G3.rs / .92)); }
+    if (ms < 1500) this.vis += (ms - this.vis) * .15; if (now < this.hush || ms > 400) return; this.ema += (ms - this.ema) * .1; const T = UI.fps === 30 || this.half ? 33.4 : 16.7;
+    if (this.ema > T * 1.25) { this.slow += ms; this.ok = 0; } else { this.slow = Math.max(0, this.slow - 2 * ms); this.ok += ms; }
+    if (this.slow > 600) { this.slow = 0; this.hush = now + 300; this.ask(3); /* vừa đo mà card vẫn rảnh thì lâu lâu mới đo lại */ if (this.g && this.g < this.ema * .6) this.hush = now + 8000; }
+    else if (this.ok > 6000) { this.ok = 0; if (G3.rs < .99 || this.half) this.ask(3); }
   },
 };
+/* ---- Hộp Cài đặt: chất lượng hình, độ nét, bóng đổ, số hình mỗi giây, cỡ chữ. Đổi là thấy ngay trên cảnh phía sau ---- */
+const Opts = {
+  O: { q: [['a', 'Tự động'], [2, 'Cao'], [1, 'Trung bình'], [0, 'Thấp']], res: [['a', 'Tự động'], ['x', 'Nét nhất'], [1, 'Vừa'], [.75, 'Nhẹ']], fps: [['a', 'Tự động'], [60, '60'], [30, '30']], sha: [['a', 'Tự động'], [true, 'Bật'], [false, 'Tắt']], gl: [['a', 'Tự động'], [true, 'Bật'], [false, 'Tắt']], fz: [[.9, 'Nhỏ'], [1, 'Vừa'], [1.15, 'Lớn']], sf: [[false, 'Ẩn'], [true, 'Hiện']] },
+  L: { q: ['Chất lượng hình', 'Mức càng thấp càng nhẹ máy'], res: ['Độ nét', 'Hình bị mờ thì chọn Nét nhất, bị giật thì chọn Nhẹ'], fps: ['Số hình mỗi giây', 'Chọn 30 cho máy yếu, đỡ nóng và đỡ hao pin'], sha: ['Bóng đổ', ''], gl: ['Nền bảng trong mờ', 'Tắt cho nhẹ máy'], fz: ['Cỡ chữ', ''], sf: ['Số đo tốc độ', 'Hiện ở góc dưới bên phải'] },
+  init() {
+    const d = $('#dSet'), b = $('#sets'); b.innerHTML = Object.entries(this.L).map(([k, [n, s]]) => `<div class="sr"><div><b>${n}</b>${s ? `<small>${s}</small>` : ''}</div><div class="seg" role="group" aria-label="${n}">${this.O[k].map(([v, l], i) => `<button data-k="${k}" data-i="${i}">${l}</button>`).join('')}</div></div>`).join('');
+    b.onclick = e => { const t = e.target.closest('button'); if (t) this.put(t.dataset.k, this.O[t.dataset.k][t.dataset.i][0]); }; $('#set').onclick = () => { d.showModal(); this.show(); clearInterval(this.it); this.it = setInterval(() => d.open ? this.live() : clearInterval(this.it), 600); }; d.onclick = e => { if (e.target === d || e.target.closest('.close')) d.close(); };
+    $('#sreset').onclick = () => { Object.assign(UI, { res: 'a', sha: 'a', fps: 'a', gl: 'a', fz: 1, sf: false }); this.size(); Perf.pick('a'); }; this.show();
+  },
+  size() { setFs(); G3.jump = true; layout(); G3.size(); },
+  put(k, v) { if (k === 'q') return Perf.pick(v); UI[k] = v; if (k === 'fz') this.size(); if (k === 'fps') Perf.half = false; if (k === 'res' || k === 'sha') { G3.rs = 1; G3.rz = true; G3.tier(G3.q0); if (k === 'sha') rebuild(); } Perf.css(); Perf.rest(); saveUI(); this.show(); wake(); },
+  show() { for (const b of document.querySelectorAll('#sets button')) b.setAttribute('aria-pressed', this.O[b.dataset.k][b.dataset.i][0] === (b.dataset.k === 'q' && UI.q !== 'a' ? +UI.q : UI[b.dataset.k])); $('#soft').hidden = !Perf.soft; this.live(); },
+  /** Dòng trạng thái: đang vẽ thế nào, máy có theo kịp không. */
+  live() { const f = Math.min(60, Math.round(1000 / Math.max(1, Perf.vis))), on = cur && !cur.doc && !is2(cur), s = on ? `${TIER[G3.q0].n} · ${int(G3.cv.width)} × ${int(G3.cv.height)} điểm ảnh${run ? ` · ${f} hình/giây` : ''}` : `Mức ${TIER[G3.q0].n.toLowerCase()}`; $('#qn').textContent = 'Đang dùng: ' + s; const e = $('#fps'); e.hidden = !UI.sf || !on; if (!e.hidden) e.textContent = run ? `${f} hình/giây · ${Math.round(G3.dpr * G3.rs * 100)}%` : `Tạm dừng · ${Math.round(G3.dpr * G3.rs * 100)}%`; },
+};
 function open(id, push = true) {
-  Perf.turn(); if (PAIR[id] === UI.dim) id = id === 'the-he' ? 'day-2d' : 'the-he'; const m = Object.hasOwn(byId, id) ? byId[id] : byId['trang-dau'], b = document.body.classList; if (cur) cur.S.spd = speed; UI.side = 'panel'; const re = !cur; cur = m; if (re) paint(); speed = m.S.spd ?? 1; stopAt = null; if (!m.S.init) { m.S.init = true; m.on?.(m.S, null); } G3.fit = m.fit; G3.view = m.view ?? {}; /* cảnh có sàn: không cho máy quay chui xuống dưới sàn */ G3.o.maxPolarAngle = m.san ? 1.53 : Math.PI;
+  Perf.lift(); if (PAIR[id] === UI.dim) id = id === 'the-he' ? 'day-2d' : 'the-he'; const m = Object.hasOwn(byId, id) ? byId[id] : byId['trang-dau'], b = document.body.classList; if (cur) cur.S.spd = speed; UI.side = 'panel'; const re = !cur; cur = m; if (re) paint(); speed = m.S.spd ?? 1; stopAt = null; if (!m.S.init) { m.S.init = true; m.on?.(m.S, null); } G3.fit = m.fit; G3.view = m.view ?? {}; /* cảnh có sàn: không cho máy quay chui xuống dưới sàn */ G3.o.maxPolarAngle = m.san ? 1.53 : Math.PI;
   /* mục cần bảng thông số để đọc thì tạm mở bảng, rời đi thì trả lại như cũ */ if ((m.wide || m.wr) && !UI.panel) UI.panel = UI.back = true; else if (!m.wide && !m.wr && UI.back) UI.panel = UI.back = false;
   b.toggle('is-doc', !!m.doc); b.toggle('home', !!m.home); wake(); b.toggle('wr', !!m.wr); b.remove('nl'); $('#c2').hidden = !is2(m); $('#cv').style.visibility = is2(m) || m.doc ? 'hidden' : ''; $('#voice').hidden = !m.vk; dimBtn(); Intro.draw(); G3.hideLabels(); $('#doc').hidden = !m.doc;
   document.title = (m.home ? '' : m.n + ' · ') + 'Mô phỏng phản ứng hạt nhân'; Menu.show(false);
@@ -187,10 +228,10 @@ let nextUI = 0, raf = 0, hot = 0;
 function wake(ms = 900) { hot = Math.max(hot, performance.now() + ms); if (!raf && cur && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
 function advance(dt) { const m = cur, S = m.S, ph = phases(), lim = Math.min(stopAt ?? 1e9, ph ? total(ph) : 1e9); let d = Math.min(dt, Math.max(0, lim - S.t)); while (d > 1e-9 && !S.end) { const h = Math.min(d, .034); m.tick?.(S, h); S.t += h; d -= h; } if (ph && S.t >= total(ph) - 1e-6) S.end = true; if (S.end || S.t >= lim - 1e-6) { run = false; stopAt = null; refresh(true); } }
 function frame(now) {
-  raf = 0; const ms = last ? now - last : 16, raw = Math.min(.05, ms / 1000), two = is2(cur); last = now; if (run && !cur.doc) hot = Math.max(hot, now + 900); if (!cur.doc && !two && !G3.busy && ms > 1) Perf.tick(ms, now); const still = !run && now >= hot;
+  raf = 0; if (last && now - last < Perf.gap() && !(!run && now >= hot)) { raf = requestAnimationFrame(frame); return; } const ms = last ? now - last : 16, raw = Math.min(.05, ms / 1000), two = is2(cur); last = now; if (run && !cur.doc) hot = Math.max(hot, now + 900); if (!cur.doc && !two && !G3.busy && ms > 1) Perf.tick(ms, now); const still = !run && now >= hot;
   if (run && !(G3.busy && !two)) { const m = cur, a = SFX.before(); advance(raw * speed * Voice.rate()); SFX.after(m, a); } Amb.upd(); Voice.tick();
   if (!cur.doc) { slide(raw); if (two) { G3.lb = 0; cur.draw(cur.S, raw); G3.labels(); G3.grips(); } else { const k = G3.rs; if (still && k < .99) G3.sharp(1); /* đứng yên thì vẽ khung cuối ở độ nét cao nhất */ G3.glide(raw); G3.begin(); cur.draw(cur.S, raw); G3.end(); if (still && k < .99) { G3.rs = k; G3.rz = true; } }
-    /* bảng số và đồ thị: khoảng 12 lần mỗi giây là đủ */ if (now > nextUI) { nextUI = now + 80; if (run) refresh(); { const a = $('#hud').offsetHeight + 1.2 * UI.fs, b = $('#foot').offsetHeight + 1.4 * UI.fs, z = cur.wr && (a !== G3.ht || b !== G3.hb); if (b !== G3.hb) document.documentElement.style.setProperty('--fh', $('#foot').offsetHeight + 'px'); G3.ht = a; G3.hb = b; if (z) G3.offset(); } if (cur.chart && sideR() && !UI.focus && !$('#chartw').hidden) { const [g, w, h] = fit($('#chart')); if (w > 30) cur.chart(g, w, h, cur.S, $('#chart').hv); } } }
+    /* bảng số và đồ thị: khoảng 12 lần mỗi giây là đủ */ if (now > nextUI) { nextUI = now + 80; if (UI.sf && (Perf.nf = (Perf.nf ?? 0) + 1) % 6 === 0) Opts.live(); if (run) refresh(); { const a = $('#hud').offsetHeight + 1.2 * UI.fs, b = $('#foot').offsetHeight + 1.4 * UI.fs, z = cur.wr && (a !== G3.ht || b !== G3.hb); if (b !== G3.hb) document.documentElement.style.setProperty('--fh', $('#foot').offsetHeight + 'px'); G3.ht = a; G3.hb = b; if (z) G3.offset(); } if (cur.chart && sideR() && !UI.focus && !$('#chartw').hidden) { const [g, w, h] = fit($('#chart')); if (w > 30) cur.chart(g, w, h, cur.S, $('#chart').hv); } } }
   if (!document.hidden && (run && !cur.doc || now < hot)) raf ||= requestAnimationFrame(frame);
 }
 /* ---- Toàn màn hình: nút cố định ở góc dưới phải; lần đầu mở có một dòng hỏi nhỏ bên cạnh, tự ẩn sau 12 giây ---- */

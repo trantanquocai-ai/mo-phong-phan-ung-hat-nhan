@@ -8,7 +8,7 @@ def({
   age: p => CTH * Math.log2(100 / p.pc), ph: () => [[0, 'Lấy một mẫu gỗ sống và một mẫu gỗ tượng'], [1, '¹⁴C trong gỗ tượng phân rã dần theo năm tháng'], [6, 'So hai mẫu, suy ra tuổi của gỗ'], [7]],
   build() {
     const L = UI.theme === 'light', R = G3.root, st = () => new THREE.MeshPhysicalMaterial({ color: L ? '#dfe7ee' : '#2d3644', roughness: .5, clearcoat: .4 }); for (const x of [-14.2, 14.2]) { G3.add(new THREE.CylinderGeometry(5, 5.3, .7, 72), st(), [x, -9.05, 0]); G3.add(new THREE.TorusGeometry(5.02, .07, 10, 90).rotateX(Math.PI / 2), metal('#c9a24a', .3, .9), [x, -8.72, 0]); }
-    const t = Flora.trunk(9, 2.75); t.scale.setScalar(1.28); t.position.set(-14.2, -8.7, 0); R.add(t); const m = Buddha.mesh(); m.scale.setScalar(.142); m.position.set(14.2, -8.75 - Buddha.low * .142, 0); m.rotation.y = -.16; R.add(m);
+    const t = Flora.trunk(9, 2.75); t.scale.setScalar(1.28); t.position.set(-14.2, -8.7, 0); R.add(t); const gen = G3.gen, put = () => { if (gen !== G3.gen) return; const m = Buddha.mesh(); m.scale.setScalar(.142); m.position.set(14.2, -8.75 - Buddha.low * .142, 0); m.rotation.y = -.16; R.add(m); G3.lean(); G3.shT = performance.now() + 700; wake(); }; Buddha.load().then(put);
     for (const s of [-1, 1]) { const c = [s * CLX, -.2, 2]; mk(R, new THREE.SphereGeometry(CLR, 48, 32), shell(s < 0 ? '#a6e08a' : '#d5b58a', .42, 2.4), c, false); mk(R, new THREE.TorusGeometry(CLR + .06, .16, 16, 110), metal('#c9a24a', .25, .95), c); }
     plate('Khúc cây đang sống', -14.2, 9.4, 5.8, -10.3); plate('Tượng Phật gỗ (Óc Eo)', 14.2, 10.6, 5.8, -10.3);
   },

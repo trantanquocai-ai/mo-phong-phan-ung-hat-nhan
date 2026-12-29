@@ -19,8 +19,25 @@ function disposeObject3D(o) {
   const tex = v => { if (v?.isTexture || v?.isWebGLRenderTarget) v.dispose(); };
   o.traverse(m => { m.geometry?.dispose(); for (const q of [m.material ?? []].flat()) { Object.values(q).forEach(tex); if (q.uniforms) for (const u of Object.values(q.uniforms)) tex(u.value); q.dispose(); } if (m.isInstancedMesh) m.dispose(); tex(m.renderTarget); }); o.clear();
 }
-/* Ba tầng chất lượng. Thấp: bỏ hẳn EffectComposer, bóng đổ và nền kính mờ (CSS); chế độ 2D vẫn cần một lượt vẽ viền nên giữ khung vẽ phụ cỡ nhỏ. */
-const TIER = [{ n: 'Thấp', dpr: 1, sh: 0, aa: 2, bl: 0 }, { n: 'Trung bình', dpr: 1.5, sh: 1024, aa: 4, bl: .5 }, { n: 'Cao', dpr: 2, sh: 2048, aa: 4, bl: 1 }];
+/* Ba tầng chất lượng.
+   dpr: số điểm ảnh tối đa trên một đơn vị màn hình; sh: cỡ bản đồ bóng (0 là không bóng); aa: khử răng cưa trong khung vẽ phụ; bl: quầng sáng; full: ánh sáng phòng chụp đầy đủ, lớp bóng phủ.
+   Hai tầng dưới dùng công thức gọn cho ánh sáng phản chiếu và viền bóng: nhìn gần như nhau mà nhẹ hơn nhiều. */
+const TIER = [{ n: 'Thấp', dpr: 1.25, sh: 0, aa: 2, bl: 0, full: false }, { n: 'Trung bình', dpr: 1.5, sh: 1024, aa: 4, bl: 0, full: false }, { n: 'Cao', dpr: 2, sh: 2048, aa: 4, bl: 1, full: true }];
+/* Ánh sáng phản chiếu của phòng chụp studio() viết gọn thành công thức, khỏi đọc ảnh dán nhiều lần ở từng điểm ảnh.
+   Phần khuếch tán: hàm cầu bậc 2 tính sẵn từ chính studio(). Phần phản chiếu: phòng xám cộng năm mảng sáng, bề mặt càng nhám thì mảng sáng càng loang rộng. */
+const LEAN_ENV = `#ifdef USE_ENVMAP
+	vec3 getIBLIrradiance( const in vec3 normal ) { vec3 n = inverseTransformDirection( normal, viewMatrix ); float e = 1.2651 + dot( n, vec3( -.1078, 1.1889, .0912 ) ) - .0399 * n.x * n.y + .127 * n.y * n.z - .1011 * n.x * n.z - .1477 * ( 3. * n.z * n.z - 1. ) - .2476 * ( n.x * n.x - n.y * n.y ); return vec3( PI * e * envMapIntensity ); }
+	vec3 getIBLRadiance( const in vec3 viewDir, const in vec3 normal, const in float roughness ) {
+		vec3 r = reflect( - viewDir, normal ); r = inverseTransformDirection( normalize( mix( r, normal, roughness * roughness ) ), viewMatrix );
+		float a = max( roughness * roughness, .03 ), s = .5 / ( a * a ), w = .08 + roughness * .9;
+		vec4 l = vec4( 7.5, 42., 65., 68. ), k = l * s / ( l + s ), c = vec4( dot( r, vec3( 0., .997, .076 ) ), dot( r, vec3( -.964, .175, .201 ) ), dot( r, vec3( .981, .181, -.068 ) ), dot( r, vec3( .002, .326, -.945 ) ) );
+		float kf = 77. * s / ( 77. + s ), e = mix( .34, .62, smoothstep( -.41 - w, -.41 + w, r.y ) ) + dot( vec4( 7.9, 8.4, 6.4, 4.4 ) * k / l, exp( k * ( c - 1. ) ) ) + 3.9 * kf / 77. * exp( kf * ( dot( r, vec3( -.236, .395, .888 ) ) - 1. ) );
+		return vec3( e * envMapIntensity );
+	}
+#endif`;
+let LEAN = false;
+/* Mọi vật liệu có đổ sáng đi qua đây trước khi biên dịch; vật liệu tự sửa shader của riêng mình (onBeforeCompile) vẫn được gọi như thường. */
+{ const M = Object.getPrototypeOf(THREE.MeshStandardMaterial.prototype); Object.defineProperty(M, 'onBeforeCompile', { configurable: true, get() { const own = this._own; return LEAN && this.isMeshStandardMaterial ? (s, r) => { s.fragmentShader = s.fragmentShader.replace('#include <envmap_physical_pars_fragment>', LEAN_ENV); own?.call(this, s, r); } : own ?? (() => { }); }, set(f) { this._own = f; } }); M.customProgramCacheKey = function () { return (LEAN ? 'gọn' : '') + (this._own ? this._own.toString() : ''); }; }
 /** Đoán tầng ban đầu từ card đồ họa, bộ nhớ và loại máy. */
 const guessTier = gl => { const x = gl.getExtension('WEBGL_debug_renderer_info'), g = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), m = navigator.deviceMemory ?? 8, c = navigator.hardwareConcurrency ?? 4, ph = matchMedia('(pointer:coarse)').matches; if (/swiftshader|llvmpipe|software|basic render/i.test(g) || m <= 2 || c <= 2) return 0; if (/Mali-[GT]?[3-6]\d\b|Adreno[^\d]*[3-5]\d\d|PowerVR/i.test(g) || ph && m <= 4) return 0; if (ph || /Intel|HD Graphics|UHD|Iris|Vega|Radeon\(TM\) Graphics/i.test(g) || m <= 4) return 1; return 2; };
 /** Ánh sáng môi trường kiểu phòng chụp mẫu vật: phòng xám trung tính, một hộp sáng mềm lớn trên trần và hai dải sáng dọc hai bên.
@@ -33,7 +50,7 @@ function studio() {
 }
 const LOTS = ['balls', 'shaft', 'head', 'fsh', 'fhd'];
 const G3 = {
-  gen: 0, q0: 2, rs: 1, rz: true, shT: 0, fr: 0, zt: 0,
+  gen: 0, q0: 2, rs: 1, rz: true, pr: 0, shT: 0, fr: 0, zt: 0,
   fit: [40, 24], pw: 0, lw: 0, ht: 100, hb: 90, vt: 70, vb: 90, gh: [], gp: [], ge: new Map(),
   init(cv) {
     this.cv = cv; const r = this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = TONE; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; this.dpr = 1; r.info.autoReset = false; r.shadowMap.autoUpdate = false;
@@ -59,14 +76,17 @@ const G3 = {
   env() { this.s.environment?.dispose(); const g = new THREE.PMREMGenerator(this.r), e = studio(); this.s.environment = g.fromScene(e, .03).texture; g.dispose(); e.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); }); },
   /** Card đồ họa đã ngắt: bỏ mọi tham chiếu tới bộ nhớ cũ, lần vẽ sau sẽ tự nạp lại. */
   forget() { this.s.traverse(o => { o.geometry?.dispose(); for (const m of [o.material ?? []].flat()) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); this.key.shadow.map?.dispose(); this.key.shadow.map = null; for (const g of this.ball3) g.dispose(); this.s.environment?.dispose(); this.s.environment = null; this.cp.renderTarget1.dispose(); this.cp.renderTarget2.dispose(); for (const p of this.cp.passes) p.dispose?.(); },
-  /** Đặt tầng chất lượng q. */
+  /** Đặt tầng chất lượng q, có tính các lựa chọn riêng của người dùng (bóng đổ, độ nét). */
   tier(q) {
-    const T = TIER[q], k = this.key; this.q0 = q; document.documentElement.dataset.q = q; this.dpr = Math.min(T.dpr, devicePixelRatio || 1);
-    if (k.castShadow !== !!T.sh || k.shadow.mapSize.x !== T.sh) { k.castShadow = !!T.sh; k.shadow.map?.dispose(); k.shadow.map = null; if (T.sh) k.shadow.mapSize.set(T.sh, T.sh); } for (const t of [this.cp.renderTarget1, this.cp.renderTarget2]) if (t.samples !== T.aa) { t.samples = T.aa; t.dispose(); }
-    if (this.w) { this.theme(); this.size(); }
+    const T = TIER[q], k = this.key, D = devicePixelRatio || 1, sh = UI.sha === 'a' ? T.sh : UI.sha ? T.sh || 1024 : 0; this.q0 = q; document.documentElement.dataset.q = q; this.dpr = UI.res === 'a' ? Math.min(T.dpr, D) : UI.res === 'x' ? Math.min(2, Math.max(1, D)) : UI.res;
+    if (k.castShadow !== !!sh || k.shadow.mapSize.x !== sh) { k.castShadow = !!sh; k.shadow.map?.dispose(); k.shadow.map = null; if (sh) k.shadow.mapSize.set(sh, sh); this.shT = performance.now() + 700; } for (const t of [this.cp.renderTarget1, this.cp.renderTarget2]) if (t.samples !== T.aa) { t.samples = T.aa; t.dispose(); }
+    const ty = T.full ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; if (LEAN === T.full || this.r.shadowMap.type !== ty) { LEAN = !T.full; this.r.shadowMap.type = ty; this.s.traverse(o => { for (const m of [o.material ?? []].flat()) m.needsUpdate = true; }); }
+    this.lean(); if (this.w) { this.theme(); this.size(); }
   },
-  /** Tầng Thấp ở chế độ 3D: vẽ thẳng ra màn hình, không qua EffectComposer. */
-  get direct() { return this.q0 === 0 && !this.flat; },
+  /** Hai tầng dưới bỏ lớp bóng phủ (clearcoat): mỗi điểm ảnh đỡ phải tính ánh sáng hai lần. */
+  lean() { this.s.traverse(o => { for (const m of [o.material ?? []].flat()) if (m.isMeshPhysicalMaterial) { m._cc ??= m.clearcoat; const v = LEAN ? 0 : m._cc; if (v !== m.clearcoat) { m.clearcoat = v; m.needsUpdate = true; } } }); },
+  /** Vẽ thẳng ra màn hình, không qua EffectComposer. Chỉ quầng sáng (tầng Cao, nền tối) và nét viền của chế độ 2D mới cần khung vẽ phụ. */
+  get direct() { return !this.flat && !(TIER[this.q0].bl && UI.theme !== 'light'); },
   /** Chọn số theo tầng chất lượng: [Thấp, Trung bình, Cao]. */
   by(...v) { return v[this.q0]; },
   /** Biên dịch trước các shader của cảnh vừa dựng, xong mới vẽ để không khựng ở khung hình đầu. */
@@ -113,13 +133,13 @@ const G3 = {
     }
     for (const [k, e] of this.ge) if (!seen.has(k)) { e.remove(); this.ge.delete(k); } this.gp.length = 0;
   },
-  begin() { this.lt.length = 0; this.gp.length = 0; this.eye(); for (const k of LOTS) this[k].count = 0; this.fl.n = this.tr.n = this.wv.n = 0; this.gh.length = 0; },
+  begin() { this.br = 0; this.lt.length = 0; this.gp.length = 0; this.eye(); for (const k of LOTS) this[k].count = 0; this.fl.n = this.tr.n = this.wv.n = 0; this.gh.length = 0; },
   /** Màu đã đổi sang tuyến tính, nhớ sẵn để không phải đọc lại chuỗi màu cho từng hạt. */
   hue: new Map(), lin(col) { let c = this.hue.get(col); if (!c) { if (this.hue.size > 600) this.hue.clear(); this.hue.set(col, c = new THREE.Color(col)); } return c; },
   put(m, col, k = 1) { if (m.count >= m.instanceMatrix.count) return; m.setMatrixAt(m.count, this.m); const c = typeof col === 'string' ? this.lin(col) : this.col.set(col), a = m.instanceColor.array, i = m.count++ * 3; a[i] = c.r * k; a[i + 1] = c.g * k; a[i + 2] = c.b * k; },
   /** Ghi bốn số vào ô n của một mảng thuộc tính. */
   w4(a, n, x, y, z, w) { n *= 4; a[n] = x; a[n + 1] = y; a[n + 2] = z; a[n + 3] = w; },
-  ball(x, y, z, r, col, k = 1) { if (k > 1) k = 1 + (k - 1) * .2; this.m.makeScale(r, r, r).setPosition(x, y, z); this.put(this.balls, col, k); },
+  ball(x, y, z, r, col, k = 1) { if (k > 1) k = 1 + (k - 1) * .2; if (r > this.br) this.br = r; this.m.makeScale(r, r, r).setPosition(x, y, z); this.put(this.balls, col, k); },
   ghost(x, y, z, r, col, a) { if (this.gh.length < 500) this.gh.push([x, y, z, r, col, a, 0]); },
   along(p, d, s) { const L = Math.hypot(...d) || 1; this.a.set(...p); this.b.set(d[0] / L, d[1] / L, d[2] / L); this.q.setFromUnitVectors(AX, this.b); this.m.compose(this.a, this.q, this.sc.set(...s)); return L; },
   /** Mũi tên từ p theo vectơ d, bán kính thân r. */
@@ -139,11 +159,13 @@ const G3 = {
   particle(k, p, r = 1) { const c = { n: C.n, p: C.p, 'e-': C.e, 'e+': C.po, nu: C.nu, anu: C.nu }[k]; this.ball(...p, r, c, 1); this.flash(...p, r * (k === 'n' ? 2.1 : 1.5), k === 'n' ? C.nh : c, k === 'n' ? .2 : .1); },
   end() {
     const G = this.gh, cp = this.cam.position; for (const g of G) g[6] = (g[0] - cp.x) ** 2 + (g[1] - cp.y) ** 2 + (g[2] - cp.z) ** 2; G.sort((a, b) => b[6] - a[6]); G.forEach((g, i) => { this.m.makeScale(g[3], g[3], g[3]).setPosition(g[0], g[1], g[2]); this.gm.setMatrixAt(i, this.m); this.gm.setColorAt(i, this.col.setRGB(...g[4])); this.gA.array[i] = g[5]; }); this.gm.count = G.length; this.gm.visible = G.length > 0; this.gm.instanceMatrix.needsUpdate = this.gm.instanceColor.needsUpdate = this.gA.needsUpdate = true;
-    const up = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }, B = this.balls, lod = this.ball3[B.count > 900 ? 0 : B.count > 320 ? Math.min(1, this.q0) : this.q0 ? 2 : 1]; if (B.geometry !== lod) B.geometry = lod;
+    const up = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }, B = this.balls, /* độ mịn của quả cầu theo cỡ trên màn hình: quả nhỏ không cần nhiều mặt */ px = this.br / (cp.distanceTo(this.o.target) * Math.tan(this.cam.fov * Math.PI / 360)) * this.h / 2, lod = this.ball3[B.count > 900 || px < 7 ? 0 : px < 17 || B.count > 320 && px < 30 ? 1 : 2]; if (B.geometry !== lod) B.geometry = lod;
     for (const k of LOTS) { const m = this[k]; m.visible = m.count > 0; if (m.visible) { up(m.instanceMatrix, m.count); up(m.instanceColor, m.count); } } for (const f of [this.fl, this.tr, this.wv]) { f.g.instanceCount = f.n; f.mesh.visible = f.n > 0; if (f.n) for (const a of ['iP', 'iD', 'iC']) up(f.g.attributes[a], f.n); }
     this.o.update(); this.cam.updateMatrixWorld(); this.eye(); this.labels(); this.grips();
-    if (this.lost || this.busy || this.r.getContext().isContextLost()) return; if (this.rz) this.fitBuffer(); this.fr++; /* bóng đổ chỉ tính lại khi vật di chuyển; xoay máy quay lúc tạm dừng thì dùng lại bóng cũ */ this.r.shadowMap.needsUpdate = this.shT > performance.now() || run && (this.rs > .8 || this.fr % 2 === 0); this.r.info.reset(); if (this.direct) { this.r.setRenderTarget(null); this.r.render(this.s, this.vc); } else this.cp.render(); this.shown = this.gen;
+    if (this.lost || this.busy || this.r.getContext().isContextLost()) return; if (this.rz) this.fitBuffer(); this.fr++; /* bóng đổ chỉ tính lại khi vật di chuyển; xoay máy quay lúc tạm dừng thì dùng lại bóng cũ */ this.r.shadowMap.needsUpdate = this.shT > performance.now() || run && (this.q0 > 1 || this.fr % 2 === 0); this.r.info.reset(); const T0 = this.pr > 0 && this.shown === this.gen ? this.sync() : 0; if (this.direct) { this.r.setRenderTarget(null); this.r.render(this.s, this.vc); } else this.cp.render(); if (T0) { this.pr--; Perf.seen(this.sync() - T0); } this.shown = this.gen;
   },
+  /** Chờ card đồ họa làm xong mọi việc đang xếp hàng rồi trả về giờ. Chỉ gọi ở vài khung hình khi cần đo. */
+  sync() { const g = this.r.getContext(); this.r.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, this.p4 ??= new Uint8Array(4)); return performance.now(); },
   /* ---- máy quay, nền ---- */
   /** Máy quay song song cho chế độ 2D: cùng hướng nhìn, cùng độ lớn với máy quay 3D. */
   eye() { const c = this.cam; { const e = c.matrixWorld.elements, E = Nucleus.eye ??= [[], [], []]; for (let i = 0; i < 3; i++) for (let a = 0; a < 3; a++) E[i][a] = e[4 * i + a]; } if (!this.flat) { this.vc = c; return; } c.updateMatrixWorld(); const o = this.vc = this.oc, h = c.position.distanceTo(this.o.target) * Math.tan(c.fov * Math.PI / 360); o.top = h; o.bottom = -h; o.right = h * c.aspect; o.left = -o.right; o.position.copy(c.position); o.quaternion.copy(c.quaternion); o.view = c.view ? { ...c.view } : null; o.updateProjectionMatrix(); o.updateMatrixWorld(); this.ink.mat.uniforms.h.value = h; },

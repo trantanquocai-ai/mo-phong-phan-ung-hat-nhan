@@ -88,6 +88,7 @@ Thí nghiệm 2D và 3D cho phần Vật lí hạt nhân lớp 12, chạy ngay t
 - Chỗ nào **màu vàng** thì bấm hoặc kéo được.
 - Thanh diễn biến trên nút **Chạy** cho biết đang ở giai đoạn nào. Bấm vào một đoạn để tới thẳng đó, kể cả lùi lại.
 - Có nền sáng và nền tối, có nút toàn màn hình cho máy chiếu. Trên điện thoại nên xoay ngang.
+- Hình bị giật, bị mờ hay chữ nhỏ thì mở **Cài đặt** ở góc phải hàng thẻ. Mặc định trang tự chọn mức vừa sức máy.
 - Âm thanh và giọng thuyết minh tắt sẵn, cần thì bật.
 
 | Phím | Việc |
@@ -103,7 +104,7 @@ Thí nghiệm 2D và 3D cho phần Vật lí hạt nhân lớp 12, chạy ngay t
 1. Bấm [tải bản ZIP](https://github.com/trantanquocai-ai/mo-phong-phan-ung-hat-nhan/archive/refs/heads/main.zip) rồi giải nén cả thư mục.
 2. Nhấp đúp `index.html`.
 
-Không cần cài đặt gì thêm. Máy yếu thì trang tự giảm độ nét để hình vẫn chạy đều.
+Không cần cài đặt gì thêm. Máy yếu thì trang tự bớt hiệu ứng để hình vẫn nét và chạy đều. Nếu vẫn rất chậm, hãy bật **Tăng tốc phần cứng** trong phần cài đặt của trình duyệt.
 
 ## Dành cho người sửa mã
 
@@ -114,7 +115,7 @@ index.html          trang duy nhất
 css/                màu và cỡ chữ (tokens.css), bố cục, thành phần
 js/core/            số liệu và công thức, dựng hình 2D và 3D, khung ứng dụng
 js/modules/         các mục mô phỏng và trang lí thuyết
-assets/             phông chữ, hình ảnh, giọng đọc, mô hình người bệnh
+assets/             phông chữ, hình ảnh, giọng đọc, mô hình người bệnh và tượng gỗ
 vendor/             three.js đóng gói sẵn
 docs/anh/           ảnh dùng trong README
 .github/            kiểm tra và tự đăng lên GitHub Pages

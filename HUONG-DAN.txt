@@ -14,9 +14,14 @@ CÁCH DÙNG
 Mở trang là thấy ảnh mọi thí nghiệm, bấm ảnh nào thì vào thí nghiệm đó. Nút ngôi nhà đưa về trang đầu.
 Chỗ nào màu vàng thì bấm hoặc kéo được: nút Chạy, núm trên thanh trượt, núm gắn trên vật trong hình.
 Thanh diễn biến trên nút Chạy cho biết đang ở giai đoạn nào; bấm một đoạn để tới thẳng đó, kể cả lùi lại.
-Nút dấu hỏi ở góc phải hàng thẻ mở phần hướng dẫn, phím tắt và nguồn số liệu.
+Nút Cài đặt ở góc phải có mục Cách dùng và phím tắt, trong đó có cả nguồn số liệu.
 
-CÀI ĐẶT (nút hình hai thanh trượt, góc phải hàng thẻ)
+ĐIỆN THOẠI
+Cầm dọc: cảnh ở trên, bảng thông số cuộn riêng ở dưới; bấm chữ Thông số để thu bảng lại.
+Cầm ngang: bấm vào tên mục ở góc trái để đổi mục; bấm nút góc dưới phải để xem toàn màn hình cho rộng.
+
+CÀI ĐẶT (nút hình hai thanh trượt, góc phải)
+Nền sáng tối, tên bộ phận, tiếng động, nhạc nền, cỡ chữ. Phần Hình bị mờ, bị giật hoặc máy nóng chứa các mục chỉnh hình.
 Bình thường cứ để Tự động: trang đo xem card đồ họa vẽ một khung hình mất bao lâu rồi tự chọn mức vừa sức máy.
 Hình bị mờ     Độ nét, chọn Nét nhất.
 Hình bị giật   Chất lượng hình, chọn Thấp; vẫn giật thì chọn Số hình mỗi giây là 30, Độ nét là Nhẹ.
@@ -28,7 +33,7 @@ Trang Tổng quan và mục Xác định tuổi ¹⁴C có nhạc piano nhẹ. B
 Trình duyệt thường chặn tiếng lúc mới mở, khi đó nhạc phát ở cú bấm đầu tiên. Ở các mục khác nút loa bật, tắt tiếng va chạm và tiếng máy.
 
 NỀN SÁNG, NỀN TỐI
-Mở lần đầu luôn là nền sáng. Bấm nút hình mặt trăng (hoặc mặt trời) để đổi, trình duyệt nhớ lựa chọn đó.
+Mở lần đầu luôn là nền sáng. Bấm nút hình mặt trăng (hoặc mặt trời), trên điện thoại thì vào Cài đặt, để đổi, trình duyệt nhớ lựa chọn đó.
 
 NHÌN VÀO TRONG CƠ THỂ
 Ở Chụp PET, Xạ trị, Nguyên tử đánh dấu có thanh Nhìn vào trong cơ thể: 0% là người bệnh như thật, kéo lên thì mở ô nhìn thấy xương, tim, phổi.
@@ -38,6 +43,7 @@ SỬA Ở ĐÂU
 Màu sắc, cỡ chữ        css/tokens.css
 Bố cục, vị trí khung   css/layout.css
 Nút, bảng, nhãn        css/components.css
+Riêng điện thoại       css/dien-thoai.css
 Trang Tổng quan        css/overview.css (kiểu dáng), js/modules/tong-quan.js (nội dung)
 Số liệu, công thức     js/core/physics.js
 Từng mô phỏng          js/modules/<tên mục>.js

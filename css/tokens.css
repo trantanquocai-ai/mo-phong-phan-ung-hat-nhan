@@ -22,6 +22,7 @@
   --solid: #151B27;
   --panel2: #1B2330;
   --hover: rgba(255, 255, 255, .06);
+  --track: rgba(255, 255, 255, .08);   /* rãnh của nhóm lựa chọn, nút phụ */
   --active: rgba(255, 255, 255, .11);
   --line: #242D3B;
   --line2: #3A4556;
@@ -76,6 +77,7 @@
   --solid: #FFFFFF;
   --panel2: #EDF0F4;
   --hover: rgba(20, 30, 45, .05);
+  --track: #E6EAF0;
   --active: rgba(20, 30, 45, .09);
   --line: #DCE1E8;
   --line2: #B7C0CC;

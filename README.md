@@ -83,11 +83,16 @@ Thí nghiệm 2D và 3D cho phần Vật lí hạt nhân lớp 12, chạy ngay t
 </tr>
 </table>
 
+Trên điện thoại, cảnh luôn nằm ở trên, bảng thông số cuộn riêng ở dưới:
+
+<img src="docs/anh/dien-thoai.webp" alt="Trang đầu, Phân hạch và Chụp PET trên điện thoại">
+
 ## Dùng khi dạy
 
 - Chỗ nào **màu vàng** thì bấm hoặc kéo được.
 - Thanh diễn biến trên nút **Chạy** cho biết đang ở giai đoạn nào. Bấm vào một đoạn để tới thẳng đó, kể cả lùi lại.
-- Có nền sáng và nền tối, có nút toàn màn hình cho máy chiếu. Trên điện thoại nên xoay ngang.
+- Có nền sáng và nền tối, có nút toàn màn hình cho máy chiếu.
+- Dùng được trên điện thoại, cả cầm dọc lẫn cầm ngang.
 - Hình bị giật, bị mờ hay chữ nhỏ thì mở **Cài đặt** ở góc phải hàng thẻ. Mặc định trang tự chọn mức vừa sức máy.
 - Trang Tổng quan và mục Xác định tuổi ¹⁴C có nhạc piano nhẹ, bấm nút loa để đổi bài hoặc tắt. Tiếng động ở các mô phỏng tắt sẵn, cần thì bật.
 
@@ -112,12 +117,14 @@ Trang viết bằng HTML, CSS và JavaScript thuần, dựng hình 3D bằng thr
 
 ```text
 index.html          trang duy nhất
-css/                màu và cỡ chữ (tokens.css), bố cục, thành phần
+css/                màu và cỡ chữ (tokens.css), bố cục, thành phần, điện thoại
 js/core/            số liệu và công thức, dựng hình 2D và 3D, khung ứng dụng
 js/modules/         các mục mô phỏng và trang lí thuyết
 assets/             phông chữ, hình ảnh, tiếng đàn piano, mô hình người bệnh và tượng gỗ
 vendor/             three.js đóng gói sẵn
 docs/anh/           ảnh dùng trong README
+kiem-thu/           kiểm thử tự động: giao diện, hành vi, vật lí
+cong-cu/            công cụ dựng lại ảnh thí nghiệm, tượng gỗ, tiếng đàn
 .github/            kiểm tra và tự đăng lên GitHub Pages
 ```
 
@@ -127,7 +134,7 @@ Kiểm tra cú pháp và tệp thiếu trước khi đẩy lên (cần Node.js):
 node .github/kiem-tra.mjs
 ```
 
-Mỗi lần nhánh `main` thay đổi, GitHub Actions chạy lại bước kiểm tra này rồi tự đăng web. Muốn biết sửa màu, số liệu hay ảnh ở tệp nào, xem [HUONG-DAN.txt](HUONG-DAN.txt).
+Mỗi lần nhánh `main` thay đổi, GitHub Actions chạy lại bước kiểm tra này rồi tự đăng web. Người sửa mã, kể cả trợ lí AI, nên đọc [HANDOFF.md](HANDOFF.md) trước. Muốn biết sửa màu, số liệu hay ảnh ở tệp nào, xem [HUONG-DAN.txt](HUONG-DAN.txt).
 
 ## Nguồn và giấy phép thành phần
 

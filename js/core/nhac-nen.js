@@ -103,9 +103,11 @@ const Music = {
   write() { const [L, e] = PIECES[this.k - 1][2](this.pass); this.L = L.sort((a, b) => a[0] - b[0]); this.end = e; },
   seek(p) { this.pos = p; this.n = this.L.findIndex(x => x[0] >= p); if (this.n < 0) this.n = this.L.length; },
   halt() { const c = Snd.c, b = this.bus; this.on = false; this.seek(Math.max(0, c.currentTime - this.t0)); b.gain.cancelScheduledValues(c.currentTime); b.gain.setTargetAtTime(0, c.currentTime, .45); setTimeout(() => b.disconnect(), 3200); this.bus = null; },
-  /** Bấm nút loa: lần lượt từng bản rồi tắt. Đang chờ trình duyệt cho phép thì cú bấm đầu chỉ để phát. */
-  press() { if (UI.mu && Snd.c?.state !== 'running' && !this.on) Snd.wake(); else { if (this.on) this.halt(); UI.mu = (UI.mu + 1) % (PIECES.length + 1); this.k = 0; if (UI.mu) Snd.wake(); saveUI(); } this.sy(); this.tick(); },
+  /** Chọn bản số v, 0 là tắt. */
+  pick(v) { if (v !== UI.mu) { if (this.on) this.halt(); UI.mu = v; this.k = 0; } if (v) Snd.wake(); saveUI(); this.sy(); this.tick(); },
+  /** Bấm nút loa thì hiện danh sách các bản và mục Tắt nhạc, chọn thẳng thay vì bấm nhiều lần để dò. */
+  menu(on = $('#muM').hidden) { const e = $('#muM'); e.hidden = !on; $('#snd').setAttribute('aria-expanded', on); if (!on) return; e.innerHTML = [...PIECES.map((p, i) => [i + 1, p[0]]), [0, 'Tắt nhạc']].map(([v, n]) => `<button role="menuitemradio" data-v="${v}" aria-checked="${v === UI.mu}">${n}</button>`).join(''); e.onclick = x => { const b = x.target.closest('button'); if (b) { this.pick(+b.dataset.v); this.menu(false); } }; },
   /** Nút loa đổi vai theo trang: chỉnh nhạc ở nơi có nhạc, chỉnh tiếng mô phỏng ở các mục khác. */
-  sy() { const e = $('#snd'), h = this.here(), on = h ? UI.mu > 0 : UI.snd, n = PIECES.length; e.hidden = !!cur?.home; e.setAttribute('aria-pressed', on); $('span', e).textContent = !h ? 'Âm thanh' : UI.mu ? PIECES[UI.mu - 1][0] : 'Nhạc'; e.title = !h ? (on ? 'Tắt âm thanh' : 'Bật âm thanh') : !UI.mu ? 'Phát nhạc: ' + PIECES[0][0] : UI.mu < n ? 'Chuyển sang: ' + PIECES[UI.mu][0] : 'Tắt nhạc'; e.setAttribute('aria-label', e.title); },
-  init() { setInterval(() => this.tick(), 200); },
+  sy() { const e = $('#snd'), h = this.here(), on = h ? UI.mu > 0 : UI.snd; e.hidden = !!cur?.home; e.setAttribute('aria-pressed', on); document.body.classList.toggle('co-nhac', h); $('span', e).textContent = !h ? 'Tiếng động' : UI.mu ? PIECES[UI.mu - 1][0] : 'Nhạc'; e.title = !h ? (on ? 'Tắt tiếng động' : 'Bật tiếng động') : 'Chọn nhạc nền hoặc tắt'; e.setAttribute('aria-label', e.title); },
+  init() { setInterval(() => this.tick(), 200); document.addEventListener('click', e => { if (!e.target.closest('#muM,#snd')) this.menu(false); }); addEventListener('keydown', e => { if (e.key === 'Escape') this.menu(false); }); },
 };

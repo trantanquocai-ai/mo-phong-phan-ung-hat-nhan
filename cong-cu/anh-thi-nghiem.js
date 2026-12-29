@@ -1,0 +1,12 @@
+/* Chụp lại ảnh nhỏ của các mục cho trang đầu và menu (nền sáng và nền tối).
+   node cong-cu/anh-thi-nghiem.js <thu-muc-ra> [id,id,...]   rồi nén: ffmpeg -i x.png -quality 86 x.webp
+   Nền tối đặt ở assets/images/thi-nghiem/, nền sáng ở assets/images/thi-nghiem/sang/, cỡ 1280 × 800. t: thời điểm chụp (giây); fit nhỏ hơn 1 thì vật to hơn. */
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
+const M = { 'quy-trinh-ph': [20, .9], 'phan-hach': [8.5, .55, "cur.S.p.kq='f';cur.reset(cur.S);cur.S.t=0;"], 'the-he': [9, .9], 'quy-trinh': [42, .9], 'nhiet-hach': [2.6, .55], alpha: [5, .62, 'cur.S.w=1.6;'], 'beta-tru': [3.42, .62, 'cur.S.w=1.6;'], 'beta-cong': [5.35, .62, 'cur.S.w=1.6;'], gamma: [3.05, .8, 'cur.S.w=2.2;'], 'ban-ra': [4, .95], 'tia-truong': [9, .85], 'dam-xuyen': [9, .86], 'ion-hoa': [5, .85], 'nha-may': [5, .85], tokamak: [6, .85], pet: [6, .85], 'xa-tri': [6, .85], 'danh-dau': [12, .85], 'tuoi-c14': [5, .85] };
+(async () => {
+  const ra = process.argv[2] || 'anh', ids = process.argv[3]?.split(',') ?? Object.keys(M), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  for (const th of ['light', 'dark']) { const d = path.join(ra, th === 'light' ? 'sang' : ''); fs.mkdirSync(d, { recursive: true }); for (const id of ids) {
+    const [t, k, js = ''] = M[id], p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.addInitScript(th => { localStorage.setItem('phnhn1:ui', JSON.stringify({ dim: '3d', th, panel: false, names: false, intro: false, q: 2, res: 1 })); sessionStorage.setItem('phnhn1:fs', '1'); }, th); await p.goto('file://' + path.resolve(__dirname, '..', 'index.html') + '#' + id); await p.waitForTimeout(600);
+    await p.addStyleTag({ content: 'header,#hud,#foot,#where,#hint,#panel,#left,#corner,#grips,#lab{display:none!important}' }); await p.evaluate(([t, k, js]) => { legPos = () => { G3.lw = G3.pw = G3.lwT = G3.pwT = 0; G3.vt = G3.vb = -10; G3.ht = G3.hb = 12; }; G3.fit = G3.fit.map(x => x * k); layout(); G3.size(); G3.place(); if (js) (0, eval)(js); run = true; stopAt = t; let n = 0; while (cur.S.t < t - 1e-4 && !cur.S.end && n++ < 4000) advance(Math.min(.05, t - cur.S.t + 1e-4)); run = false; refresh(true); wake(400); }, [t, k, js]);
+    await p.waitForTimeout(1500); await p.screenshot({ path: path.join(d, id + '.png') }); await p.close(); console.log(th, id); } } await b.close();
+})();

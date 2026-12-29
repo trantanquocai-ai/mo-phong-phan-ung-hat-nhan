@@ -92,7 +92,7 @@ def({
 - Không nêu năng lượng liên kết, độ hụt khối. Trang Lịch sử không có nút "Xem mô phỏng".
 - Người bệnh là mô hình MakeHuman ghép cơ quan BodyParts3D, giữ nguyên.
 
-**Âm thanh:** không có giọng đọc. Nhạc piano chỉ ở nhóm Tổng quan và mục Xác định tuổi ¹⁴C, nối mạch giữa hai nơi, rời đi thì nhỏ dần rồi dừng. Tiếng động mô phỏng tắt sẵn.
+**Âm thanh:** không có giọng đọc. Nhạc piano phát ngay từ trang đầu, và ở nhóm Tổng quan, mục Xác định tuổi ¹⁴C, nối mạch giữa các nơi đó; rời đi thì nhỏ dần rồi dừng. Tiếng động mô phỏng tắt sẵn.
 
 **Chữ nghĩa:** 100% tiếng Việt; dấu kiểu mới (hóa, thủy); phẩy thập phân, chấm hàng nghìn (`num`, `int` lo việc này); vectơ có mũi tên (`vec`); không để rớt một chữ xuống dòng riêng (`keep`). Câu ngắn, nói điều người dùng thấy, không quảng cáo.
 

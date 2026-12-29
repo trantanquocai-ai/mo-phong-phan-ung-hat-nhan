@@ -57,8 +57,10 @@
 .pt #tabs { -webkit-mask: linear-gradient(90deg, transparent, #000 .8rem calc(100% - 1.6rem), transparent); mask: linear-gradient(90deg, transparent, #000 .8rem calc(100% - 1.6rem), transparent); padding: 0 .4rem; scroll-padding: 0 2rem; }
 .pt.home .sub { position: absolute; right: 0; bottom: 0; height: auto; padding: 0; border: 0; }
 .pt.home :is(#crumb, #tabs) { display: none; }
-.pt.home .top { padding-right: 3.4rem; }
-.pt.home .school { margin-right: -2.8rem; }
+.pt.home .top { padding-right: 6.4rem; }
+.pt.home .tt { font-size: min(.94rem, 3.2vw); }
+@media (max-width: 340px) { .pt.home .tt { font-size: 2.75vw; } }
+.pt.home .school { margin-right: -5.8rem; }
 
 /* cảnh ở trên (--pv), bảng ở dưới */
 .pt { --pv: 57%; }

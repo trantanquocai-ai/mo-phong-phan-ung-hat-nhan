@@ -1,5 +1,5 @@
 /* ============================================================
-   NHẠC NỀN PIANO: chỉ phát ở nhóm Tổng quan và mục Xác định tuổi ¹⁴C.
+   NHẠC NỀN PIANO: chỉ phát ở trang đầu, nhóm Tổng quan và mục Xác định tuổi ¹⁴C.
    Tiếng đàn là mẫu thu từ đàn thật (assets/piano), bản nhạc là dãy nốt viết ở đây rồi chơi trực tiếp, nên lặp không có chỗ nối.
 
    Cách soạn hai bản nền "Sáng yên" và "Chiều muộn":
@@ -87,10 +87,10 @@ const PIECES = [
     bar(up, '', .9); A(() => bar('A4 . . . ' + up, Am), 1); A(() => bar('A4 . . B4 C5 D5', Am), .86); B(); A(() => bar('A4 . . B4 C5 D5', Am), 1); B(); A(() => { bar('A4 . . . . .', 'A2 E3 A3 C4 E4 .', .8, 1.5); }, .85); return [o, t + 3.5];
   }, .94],
 ];
-/** Bộ phát. UI.mu: số thứ tự bản đang chọn, 0 là tắt; trình duyệt nhớ lựa chọn. Rời hai nơi có nhạc thì nhỏ dần rồi dừng, quay lại thì chơi tiếp từ chỗ cũ. */
+/** Bộ phát. UI.mu: số thứ tự bản đang chọn, 0 là tắt; trình duyệt nhớ lựa chọn. Rời những nơi có nhạc thì nhỏ dần rồi dừng, quay lại thì chơi tiếp từ chỗ cũ. */
 const Music = {
   on: false, L: null, k: 0, n: 0, t0: 0, end: 0, pos: 0, pass: 0, bus: null,
-  here: () => !!cur && (cur.g === 'tq' || cur.id === 'tuoi-c14'),
+  here: () => !!cur && (!!cur.home || cur.g === 'tq' || cur.id === 'tuoi-c14'),
   want() { return this.here() && UI.mu > 0 && !document.hidden; },
   /** Thử phát ngay khi vào trang; trình duyệt chặn thì cú bấm hoặc phím đầu tiên sẽ bật. */
   enter() { this.sy(); if (this.want()) Snd.wake(); this.tick(); },
@@ -108,6 +108,6 @@ const Music = {
   /** Bấm nút loa thì hiện danh sách các bản và mục Tắt nhạc, chọn thẳng thay vì bấm nhiều lần để dò. */
   menu(on = $('#muM').hidden) { const e = $('#muM'); e.hidden = !on; $('#snd').setAttribute('aria-expanded', on); if (!on) return; e.innerHTML = [...PIECES.map((p, i) => [i + 1, p[0]]), [0, 'Tắt nhạc']].map(([v, n]) => `<button role="menuitemradio" data-v="${v}" aria-checked="${v === UI.mu}">${n}</button>`).join(''); e.onclick = x => { const b = x.target.closest('button'); if (b) { this.pick(+b.dataset.v); this.menu(false); } }; },
   /** Nút loa đổi vai theo trang: chỉnh nhạc ở nơi có nhạc, chỉnh tiếng mô phỏng ở các mục khác. */
-  sy() { const e = $('#snd'), h = this.here(), on = h ? UI.mu > 0 : UI.snd; e.hidden = !!cur?.home; e.setAttribute('aria-pressed', on); document.body.classList.toggle('co-nhac', h); $('span', e).textContent = !h ? 'Tiếng động' : UI.mu ? PIECES[UI.mu - 1][0] : 'Nhạc'; e.title = !h ? (on ? 'Tắt tiếng động' : 'Bật tiếng động') : 'Chọn nhạc nền hoặc tắt'; e.setAttribute('aria-label', e.title); },
+  sy() { const e = $('#snd'), h = this.here(), on = h ? UI.mu > 0 : UI.snd; e.setAttribute('aria-pressed', on); document.body.classList.toggle('co-nhac', h); $('span', e).textContent = !h ? 'Tiếng động' : UI.mu ? PIECES[UI.mu - 1][0] : 'Nhạc'; e.title = !h ? (on ? 'Tắt tiếng động' : 'Bật tiếng động') : 'Chọn nhạc nền hoặc tắt'; e.setAttribute('aria-label', e.title); },
   init() { setInterval(() => this.tick(), 200); document.addEventListener('click', e => { if (!e.target.closest('#muM,#snd')) this.menu(false); }); addEventListener('keydown', e => { if (e.key === 'Escape') this.menu(false); }); },
 };

@@ -94,7 +94,7 @@ Trên điện thoại, cảnh luôn nằm ở trên, bảng thông số cuộn r
 - Có nền sáng và nền tối, có nút toàn màn hình cho máy chiếu.
 - Dùng được trên điện thoại, cả cầm dọc lẫn cầm ngang.
 - Hình bị giật, bị mờ hay chữ nhỏ thì mở **Cài đặt** ở góc phải hàng thẻ. Mặc định trang tự chọn mức vừa sức máy.
-- Trang Tổng quan và mục Xác định tuổi ¹⁴C có nhạc piano nhẹ, bấm nút loa để đổi bài hoặc tắt. Tiếng động ở các mô phỏng tắt sẵn, cần thì bật.
+- Trang đầu, nhóm Tổng quan và mục Xác định tuổi ¹⁴C có nhạc piano nhẹ, bấm nút loa để đổi bài hoặc tắt. Tiếng động ở các mô phỏng tắt sẵn, cần thì bật.
 
 | Phím | Việc |
 | --- | --- |

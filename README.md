@@ -115,7 +115,7 @@ index.html          trang duy nhất
 css/                màu và cỡ chữ (tokens.css), bố cục, thành phần
 js/core/            số liệu và công thức, dựng hình 2D và 3D, khung ứng dụng
 js/modules/         các mục mô phỏng và trang lí thuyết
-assets/             phông chữ, hình ảnh, mô hình người bệnh và tượng gỗ
+assets/             phông chữ, hình ảnh, tiếng đàn piano, mô hình người bệnh và tượng gỗ
 vendor/             three.js đóng gói sẵn
 docs/anh/           ảnh dùng trong README
 .github/            kiểm tra và tự đăng lên GitHub Pages
@@ -136,6 +136,7 @@ Mỗi lần nhánh `main` thay đổi, GitHub Actions chạy lại bước kiể
 | Xương và cơ quan trong cơ thể | BodyParts3D, © The Database Center for Life Science; đã giảm lưới và chỉnh tỉ lệ | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Dáng người, da, tóc, quần | MakeHuman | CC0 |
 | Dựng hình 3D | [three.js](https://threejs.org) | [MIT](vendor/GIAY-PHEP-THREE.txt) |
+| Tiếng đàn piano | Salamander Grand Piano, Alexander Holm; đã cắt ngắn và nén | [CC BY 3.0](assets/piano/NGUON-TIENG-DAN.txt) |
 | Phông chữ | Inter, có chỉnh chữ γ | [SIL OFL](assets/fonts/GIAY-PHEP-INTER.txt) |
 | Ảnh trang Lịch sử | Xem [NGUON-ANH.txt](assets/images/history/NGUON-ANH.txt) | Ghi theo từng ảnh |
 

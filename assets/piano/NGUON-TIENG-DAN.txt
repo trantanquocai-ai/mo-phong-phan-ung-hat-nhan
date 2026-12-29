@@ -1,0 +1,8 @@
+TIẾNG ĐÀN PIANO
+
+Bộ mẫu: Salamander Grand Piano V3, thu từ đàn Yamaha C5.
+Tác giả: Alexander Holm.
+Giấy phép: Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/).
+Nguồn: https://archive.org/details/SalamanderGrandPianoV3
+
+Đã sửa: chỉ lấy lớp gõ nhẹ của 21 phím, cắt ngắn, cân lại độ lớn, nén MP3 và gói vào dan-piano.js để chạy được cả khi mở thẳng tệp.

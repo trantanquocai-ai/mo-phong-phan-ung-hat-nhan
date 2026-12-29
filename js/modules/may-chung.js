@@ -1,0 +1,41 @@
+/* ============================================================
+   MÔI TRƯỜNG PLASMA: ion và electron tự do chạy quanh hai hạt nhân đang xét, trên nền phẳng
+   ============================================================ */
+const Plasma = {
+  reset(S) { S.pl = Array.from({ length: 250 }, (_, i) => ({ e: i % 5 < 3, k: i % 2, p: [(Math.random() - .5) * 100, (Math.random() - .5) * 56, Math.random() < .86 ? -8 - Math.random() * 46 : 8 + Math.random() * 14], d: rnd3(), v: .6 + Math.random() * .8 })); },
+  /** Vẽ một khung: h là độ nóng, hạt chạy nhanh hơn khi hai hạt nhân hợp nhất. */
+  draw(S, raw, h) {
+    const dt = run ? raw * speed : 0, B = [54, 30];
+    for (const q of S.pl) { const v = (q.e ? 74 : 30) * q.v * (.7 + .3 * h); for (let i = 0; i < 3; i++) q.p[i] += q.d[i] * v * dt; if (Math.abs(q.p[0]) > B[0]) q.p[0] = -Math.sign(q.p[0]) * B[0]; if (Math.abs(q.p[1]) > B[1]) q.p[1] = -Math.sign(q.p[1]) * B[1]; if (q.p[2] < -56 || q.p[2] > 24 || Math.abs(q.p[2]) < 6) { q.d[2] *= -1; q.p[2] = clamp(q.p[2], -56, 24); if (Math.abs(q.p[2]) < 6) q.p[2] = q.p[2] < 0 || q.d[2] < 0 ? -6 : 6; } if (Math.random() < dt * .8) q.d = unit(add3(q.d, rnd3(), .8)); const c = q.e ? C.e : C.a; G3.ball(...q.p, q.e ? .15 : .38, c, .8); G3.trail(q.p, add3(q.p, q.d, -Math.min(4, v * .05)), q.e ? .2 : .5, c, .38); }
+  },
+};
+
+/* ============================================================
+   CHI TIẾT MÁY dùng chung: buồng xuyến cắt mở, cuộn dây chữ D, đường sức từ xoắn
+   ============================================================ */
+const mk = (g, geo, mat, p, sh = true) => { const m = new THREE.Mesh(geo, mat); if (p) m.position.set(...p); m.castShadow = m.receiveShadow = sh; g.add(m); return m; };
+/** Màu của cảm ứng từ và của điện trường: dùng chung cho mũi tên, nhãn và đường sức ở mọi mục. */
+const BV = () => UI.theme === 'light' ? '#1f7fa8' : '#72c6d6', EV = () => UI.theme === 'light' ? '#a8761a' : '#e2bd62';
+/** Tông xám tối chung của màn quan sát, tấm chắn, đầu dò: không bóng nên không chói, điểm sáng chỗ hạt đập vào nổi rõ. */
+const SCR = '#39424e', screenMat = (o = {}) => new THREE.MeshStandardMaterial({ color: SCR, roughness: .95, metalness: 0, envMapIntensity: .5, ...o });
+const basic = (col, o = 1) => new THREE.MeshBasicMaterial({ color: col, transparent: o < 1, opacity: o, toneMapped: false, depthWrite: o >= 1 });
+/** Buồng chân không kim loại tiết diện chữ D, cắt mở phía trước một góc 2g để thấy bên trong. */
+const vessel = (g, R = 3.5, r = 1.72, gap = .98, col = '#a9b6c6', inn = '#5a4a44') => { const arc = 6.2832 - 2 * gap, G = q => new THREE.TorusGeometry(R, q, 40, 110, arc).rotateZ(Math.PI / 2 + gap).rotateX(Math.PI / 2), a = mk(g, G(r), new THREE.MeshPhysicalMaterial({ color: col, metalness: .75, roughness: .32, clearcoat: .4 })), b = mk(g, G(r - .17), new THREE.MeshStandardMaterial({ color: inn, metalness: .6, roughness: .45, side: THREE.BackSide }), null, false); for (const m of [a, b]) m.scale.y = 1.25; for (const s of [1, -1]) { const t = Math.PI / 2 + s * gap, m = mk(g, new THREE.TorusGeometry(r - .085, .13, 12, 60), metal('#dfe7ef', .25, .8), [R * Math.cos(t), 0, R * Math.sin(t)]); m.rotation.y = -t; m.scale.y = 1.25; } };
+/** Plasma: lõi sáng và lớp vỏ rực; trả về hàm đặt độ sáng và màu. */
+const plasmaRing = (g, R = 3.5, r = 1.2, col = '#e683c1') => { const T = q => new THREE.TorusGeometry(R, q, 28, 120).rotateX(Math.PI / 2), s = shell(col, 0, 1.2), c = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending ?? 2 }), a = mk(g, T(r), s, null, false), b = mk(g, T(r * .62), c, null, false), d = mk(g, T(r * .3), c.clone(), null, false); for (const m of [a, b, d]) m.scale.y = 1.25; return (o, k) => { if (k) { s.uniforms.c.value.set(k); c.color.set(k); } s.uniforms.o.value = o * .95; c.opacity = o * .34; d.material.opacity = o * .5; d.material.color.set('#f8eadf'); }; };
+/** Cuộn dây chữ D: a, b là bán kính trong và ngoài, h là nửa chiều cao. */
+const dCoil = (a, b, h, w) => { const s = b - a, P = [[a, -.55 * h], [a, 0], [a, .55 * h], [a + .14 * s, .93 * h], [a + .42 * s, h], [a + .78 * s, .7 * h], [b, 0], [a + .78 * s, -.7 * h], [a + .42 * s, -h], [a + .14 * s, -.93 * h]]; return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(([x, y]) => V3(x, y, 0)), true), 90, w, 12, true); };
+/** Khung đỡ lò: ngàm nối cuộn dây ngoài với cuộn chữ D, chân đứng xuống sàn. L: [bán kính cuộn ngoài, độ cao, điểm bám trên cuộn chữ D]. */
+const frameTok = (g, L, yF, off, back = 9) => { const m = metal('#8fa0b3', .4, .7), P = (r, y, a) => V3(r * Math.cos(a), y, r * Math.sin(a)), bar = (A, B, w) => { const q = mk(g, new THREE.CylinderGeometry(w, w, A.distanceTo(B), 12), m); q.position.copy(A).add(B).multiplyScalar(.5); q.quaternion.setFromUnitVectors(V3(0, 1, 0), B.clone().sub(A).normalize()); }; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832 + off; if (Math.sin(a) > back) continue; for (const [R, y, r1, y1] of L) for (const s of y < 0 ? [1] : [1, -1]) bar(P(R, y * s, a), P(r1, y1 * s, a), .1); } const [R, y] = L[0]; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + off; bar(P(R, -y, a), P(R + .35, yF, a), .15); mk(g, new THREE.CylinderGeometry(.36, .42, .14, 20), m, [(R + .35) * Math.cos(a), yF + .07, (R + .35) * Math.sin(a)]); } mk(g, new THREE.CylinderGeometry(1.25, 1.45, -yF - 2.6, 40), m, [0, (yF - 2.6) / 2, 0]); mk(g, new THREE.CylinderGeometry(7.6, 7.6, .16, 90), matte(UI.theme === 'light' ? '#c4d0db' : '#282f3b', .85), [0, yF - .08, 0]); };
+const coils = (g, n, a, b, h, w, mat, off = .3) => { const G = dCoil(a, b, h, w); for (let i = 0; i < n; i++) mk(g, G, mat).rotation.y = -(i / n * 6.2832 + off); };
+/** Đường sức từ xoắn quanh xuyến: 3 vòng lớn thì quấn 1 vòng nhỏ. */
+class HelixLine extends THREE.Curve { constructor(R, r, b0) { super(); this.R = R; this.r = r; this.b0 = b0; } getPoint(t, o = V3()) { const a = t * 6.28318 * 3, b = this.b0 + t * 6.28318, q = this.R + this.r * Math.cos(b); return o.set(q * Math.cos(a), 1.25 * this.r * Math.sin(b), q * Math.sin(a)); } }
+/** Mũi tên nhỏ nằm trên một đường cong c, chỉ theo chiều đường cong. */
+const tips = (g, c, L, s, mat) => mk(g, mergeGeo(L.map(t => { const p = c.getPointAt(t); return new THREE.ConeGeometry(s, s * 3, 14).applyMatrix4(new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), c.getTangentAt(t)), V3(1, 1, 1))); })), mat, null, false);
+/** Vòng tròn nằm ngang quanh trục lò, đi theo chiều góc a tăng: cùng chiều với đường sức xoắn và dòng điện plasma. */
+class RingLine extends THREE.Curve { constructor(R, y) { super(); this.R = R; this.y = y; } getPoint(t, o = V3()) { const a = t * 6.28318; return o.set(this.R * Math.cos(a), this.y, this.R * Math.sin(a)); } }
+/* Chiều đường sức: cảm ứng từ xuyến và dòng điện plasma cùng theo chiều a tăng. Theo quy tắc nắm tay phải, dòng điện đó sinh thêm thành phần quấn theo chiều b tăng, nên đường sức tiến theo a thì quấn theo b như HelixLine. */
+const helix = (g, R, r, n, w, col) => { for (let i = 0; i < n; i++) { const c = new HelixLine(R, r, i / n * 2.0944), m = basic(col, .5); mk(g, new THREE.TubeGeometry(c, 260, w, 6, true), m, null, false); tips(g, c, Array.from({ length: 9 }, (_, j) => (j + .5) / 9), w * 3.6, basic(col, .8)); } };
+/** Vùng hạt chuyển động trong buồng: vòng xuyến mờ đục vừa phải, trả về hàm đặt độ rõ (0 đến 1). */
+const zoneTorus = (g, R, r) => { const L = UI.theme === 'light', c = L ? '#7f93c9' : '#8fa6dc', T = new THREE.TorusGeometry(R, r, 30, 120).rotateX(Math.PI / 2), a = mk(g, T, new THREE.MeshStandardMaterial({ color: c, roughness: .9, transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false }), null, false), b = mk(g, T, shell(c, 0, 1.5, THREE.FrontSide), null, false); for (const m of [a, b]) m.scale.y = 1.25; a.renderOrder = 1; b.renderOrder = 2; return Object.assign(o => { a.visible = b.visible = o > .01; a.material.opacity = .34 * o; b.material.uniforms.o.value = (L ? .5 : .42) * o; }, { m: [a, b] }); };
+const solenoid = (g, r, h, n) => { mk(g, new THREE.CylinderGeometry(r, r, h, 40), metal('#8fa0b3', .3, .85)); for (let i = 0; i < n; i++) mk(g, new THREE.TorusGeometry(r + .05, h / n * .3, 12, 44).rotateX(Math.PI / 2), metal('#d07f43', .28, .95), [0, (i + .5) / n * h - h / 2, 0]); };

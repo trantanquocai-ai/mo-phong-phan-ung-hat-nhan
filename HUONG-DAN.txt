@@ -1,0 +1,48 @@
+MÔ PHỎNG PHẢN ỨNG HẠT NHÂN
+Trường THPT Trần Quốc Toản (Đồng Tháp), Nhóm GV Vật lí
+
+MỞ TRÊN MÁY TÍNH
+Giải nén cả thư mục rồi nhấp đúp index.html (Chrome, Edge, Firefox hoặc Safari bản mới). Không cần mạng.
+Giữ nguyên các thư mục css, js, vendor, assets bên cạnh index.html.
+
+ĐƯA LÊN GITHUB PAGES
+1. Tạo kho ở chế độ Public, đưa toàn bộ nội dung thư mục này lên nhánh main (kể cả thư mục ẩn .github).
+2. Vào Settings > Pages, mục Source chọn GitHub Actions.
+3. Từ đó mỗi lần sửa và đẩy lên main, kho tự kiểm tra rồi tự đăng. Chưa làm bước 2 thì chỉ có lời nhắc màu vàng, không báo đỏ.
+
+CÁCH DÙNG
+Mở trang là thấy ảnh mọi thí nghiệm, bấm ảnh nào thì vào thí nghiệm đó. Nút ngôi nhà đưa về trang đầu.
+Chỗ nào màu vàng thì bấm hoặc kéo được: nút Chạy, núm trên thanh trượt, núm gắn trên vật trong hình.
+Thanh diễn biến trên nút Chạy cho biết đang ở giai đoạn nào; bấm một đoạn để tới thẳng đó, kể cả lùi lại.
+Nút dấu hỏi ở góc phải hàng thẻ mở phần hướng dẫn, phím tắt và nguồn số liệu.
+
+CHẤT LƯỢNG HÌNH
+Trang tự chọn một trong ba mức Cao, Trung bình, Thấp theo máy. Lúc máy đuối, độ nét giảm từng nấc nhỏ để hình vẫn chạy đều,
+dừng tay thì hình nét lại như cũ; cảnh không bị dựng lại giữa chừng.
+Muốn chọn tay: bấm nút dấu hỏi, mục Chất lượng hình.
+
+NỀN SÁNG, NỀN TỐI
+Mở lần đầu luôn là nền sáng. Bấm nút hình mặt trăng (hoặc mặt trời) để đổi, trình duyệt nhớ lựa chọn đó.
+
+NHÌN VÀO TRONG CƠ THỂ
+Ở Chụp PET, Xạ trị, Nguyên tử đánh dấu có thanh Nhìn vào trong cơ thể: 0% là người bệnh như thật, kéo lên thì mở ô nhìn thấy xương, tim, phổi.
+Ô này luôn quay về phía người xem nên xoay hướng nào cũng thấy.
+
+SỬA Ở ĐÂU
+Màu sắc, cỡ chữ        css/tokens.css
+Bố cục, vị trí khung   css/layout.css
+Nút, bảng, nhãn        css/components.css
+Trang Tổng quan        css/overview.css (kiểu dáng), js/modules/tong-quan.js (nội dung)
+Số liệu, công thức     js/core/physics.js
+Từng mô phỏng          js/modules/<tên mục>.js
+Trang đầu, câu hỏi     js/modules/trang-dau.js (câu hỏi gợi mở của từng mục ở bảng ASK)
+Ảnh thí nghiệm         assets/images/thi-nghiem/ (nền tối) và thi-nghiem/sang/ (nền sáng); thay tệp .webp cùng tên, tỉ lệ 16:10
+Mô hình người bệnh     assets/models/patient-glb.js (chỉ nạp khi mở Xạ trị, Chụp PET, Nguyên tử đánh dấu)
+Ảnh Lịch sử            assets/images/history/ (thay tệp .webp cùng tên)
+Giọng thuyết minh      assets/audio/nu, nam, tt (chỉ tải khi bật Thuyết minh)
+
+NGUỒN MÔ HÌNH CƠ THỂ
+Dáng người, da, tóc, quần: MakeHuman (CC0), đã chỉnh tư thế và ghép ảnh da. Đây là người dựng bằng máy tính, không phải ảnh một người có thật.
+Hai lá phổi và ảnh lát cắt ngang ngực: tự dựng từ chính các mô hình này. Xương, tim, cây phế quản, khí quản, thanh quản, dạ dày, bàng quang: BodyParts3D,
+© The Database Center for Life Science, giấy phép CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+đã giảm lưới và chỉnh tỉ lệ. Tuyến giáp: tự dựng.

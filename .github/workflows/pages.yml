@@ -1,0 +1,67 @@
+# Kiểm tra rồi đăng trang web lên GitHub Pages mỗi khi nhánh main thay đổi.
+name: Đăng web
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Đẩy liên tiếp nhiều lần thì xếp hàng, không hủy lần đang đăng dở.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  kiem-tra:
+    name: Kiểm tra
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      san-sang: ${{ steps.pages.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cú pháp và tệp thiếu
+        run: node .github/kiem-tra.mjs
+
+      # Repo chưa bật Pages thì chỉ nhắc, không báo đỏ.
+      - name: Pages đã bật chưa
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if loai=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null) && [ "$loai" = "workflow" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Chưa đăng web. Vào Settings, Pages, mục Source chọn GitHub Actions, rồi chạy lại (Actions, Đăng web, Run workflow)."
+          fi
+
+      - name: Gom tệp của trang web
+        if: steps.pages.outputs.ok == 'true'
+        run: |
+          mkdir _site
+          cp -r index.html .nojekyll css js vendor assets _site/
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.ok == 'true'
+        with:
+          path: _site
+
+  dang:
+    name: Đăng
+    needs: kiem-tra
+    if: needs.kiem-tra.outputs.san-sang == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.trang.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: trang

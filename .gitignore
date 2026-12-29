@@ -1,0 +1,12 @@
+# Tệp hệ thống và trình soạn thảo
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
+
+# Bản dựng và gói nén
+_site/
+node_modules/
+*.zip

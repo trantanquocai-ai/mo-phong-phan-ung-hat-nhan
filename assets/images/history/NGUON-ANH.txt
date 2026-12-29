@@ -1,0 +1,29 @@
+NGUỒN ẢNH TRONG MỤC LỊCH SỬ
+
+1. ẢNH MINH HỌA (16 tệp, do tác giả trang cung cấp)
+Cắt từ hai bảng ảnh ghép 4 × 2, giữ nguyên màu, chỉ cắt bỏ mép trắng.
+Đây là ảnh minh họa phục dựng bằng công cụ tạo ảnh, KHÔNG phải ảnh chụp tư liệu gốc.
+Gương mặt, trang phục, thiết bị và công trình trong ảnh có thể khác thực tế.
+
+becquerel.webp           Henri Becquerel (1896)
+curie.webp               Marie Curie và Pierre Curie (1898)
+rutherford-villard.webp  Ernest Rutherford và Paul Villard (1899 – 1900)
+einstein.webp            Albert Einstein (1905)
+rutherford.webp          Ernest Rutherford (dùng chung cho mốc 1911 và 1919)
+chadwick.webp            James Chadwick (1932)
+cockcroft-walton.webp    John Cockcroft và Ernest Walton (1932)
+irene-joliot.webp        Irène Curie và Frédéric Joliot (1934)
+oliphant-harteck.webp    Mark Oliphant và Paul Harteck (1934)
+hahn-meitner.webp        Otto Hahn và Lise Meitner (1938)
+fermi.webp               Enrico Fermi (1942)
+libby.webp               Willard Libby
+obninsk.webp             Nhà máy điện hạt nhân Obninsk
+dalat.webp               Lò phản ứng hạt nhân Đà Lạt
+t3.webp                  Lò tokamak T-3
+nif.webp                 Buồng bia của hệ laser NIF
+
+2. ẢNH CHỤP TƯ LIỆU (1 tệp)
+Trang gốc: https://commons.wikimedia.org/wiki/File:<tên tệp gốc>
+
+y-hoc.webp            Xạ trị bằng cobalt-60. Viện Ung thư Quốc gia Hoa Kỳ, AV-0000-4309. Phạm vi công cộng.
+                      Tệp gốc: Nci-vol-1819-300_cobalt_60_therapy.jpg

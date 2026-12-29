@@ -1,0 +1,110 @@
+/* ============================================================
+   TOKEN: phông chữ, màu, khoảng cách. Mọi tệp khác chỉ dùng biến ở đây.
+   Sáng – Editorial Paper: mặc định khi mở lần đầu, hợp máy chiếu.
+   Tối  – Obsidian Slate: bật bằng nút đổi nền, trình duyệt nhớ lựa chọn.
+   ============================================================ */
+@font-face {
+  font-family: 'Inter VN';
+  src: url('../assets/fonts/InterVN.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  color-scheme: only dark;
+  --font: 'Inter VN', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fs: 15px;
+
+  /* nền và bề mặt */
+  --bg: #0B0F17;
+  --bar: #0E131C;
+  --surface: rgba(21, 28, 41, .84);
+  --solid: #151B27;
+  --panel2: #1B2330;
+  --hover: rgba(255, 255, 255, .06);
+  --active: rgba(255, 255, 255, .11);
+  --line: #242D3B;
+  --line2: #3A4556;
+
+  /* chữ */
+  --ink: #E8ECF2;
+  --mute: #9DA8B8;
+  --accent: #8DB7E8;
+  --touch: #FFC94A;        /* màu vàng này chỉ dùng cho chỗ bấm hoặc kéo được */
+  --on-touch: #1C1503;
+  --veil: rgba(13, 18, 28, .76);   /* lót dưới tên phân hệ để chữ rõ trên mọi cảnh */
+  --stage: #0B0F17;        /* nền phía sau ảnh chụp thí nghiệm */
+  --lit: #1D2940;          /* chỗ sáng nhất của phông nền sân khấu */
+  --well: rgba(6, 9, 15, .42);
+  --solid-btn: #E8ECF2;
+  --on-solid: #10151E;
+
+  /* trạng thái */
+  --good: #6FBF94;
+  --bad: #E2807A;
+  --gold: #D9B36A;
+
+  /* hạt và tia: proton đỏ đậm, neutron xanh đậm */
+  --p: #A81A24;
+  --n: #1F47A6;
+  --nh: #7E9FE0;
+  --pt: #E89A97;
+  --e: #5CB3CF;
+  --po: #CF8DB4;
+  --g: #DDAF56;
+  --gm: #7DBB82;
+  --n2: #B3C46A;
+  --mol: #6A90C4;
+  --nu: #A693CF;
+  --a: #D98E55;
+
+  /* khoảng cách, bo góc */
+  --gap: .8rem;
+  --r1: .5rem;
+  --r2: .85rem;
+  --shadow: 0 .5rem 1.6rem rgba(0, 0, 0, .28);
+  --ease: cubic-bezier(.3, .7, .2, 1);
+}
+
+:root[data-theme=light] {
+  color-scheme: only light;
+  --bg: #E9EDF3;
+  --bar: #FFFFFF;
+  --surface: rgba(255, 255, 255, .86);
+  --solid: #FFFFFF;
+  --panel2: #EDF0F4;
+  --hover: rgba(20, 30, 45, .05);
+  --active: rgba(20, 30, 45, .09);
+  --line: #DCE1E8;
+  --line2: #B7C0CC;
+
+  --ink: #18212E;
+  --mute: #55606F;
+  --accent: #24588F;
+  --touch: #F6B818;
+  --on-touch: #1C1503;
+  --veil: rgba(255, 255, 255, .8);
+  --stage: #FAFBFD;
+  --lit: #FFFFFF;
+  --well: #F1F4F8;
+  --solid-btn: #1C2635;
+  --on-solid: #FFFFFF;
+
+  --good: #1F7148;
+  --bad: #A93630;
+  --gold: #855A10;
+
+  --p: #B01822;
+  --n: #1D47A8;
+  --nh: #1D47A8;
+  --pt: #A31A22;
+  --e: #1B7796;
+  --po: #A04A7E;
+  --g: #C08A1E;
+  --gm: #337A3C;
+  --n2: #66791A;
+  --mol: #93AFD0;
+  --nu: #6B55A3;
+  --a: #B45C1E;
+  --shadow: 0 .4rem 1.4rem rgba(24, 33, 46, .10);
+}
